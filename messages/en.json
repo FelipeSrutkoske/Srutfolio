@@ -26,7 +26,9 @@
     "factLanguageLabel": "Languages",
     "factLanguageValue": "Native Portuguese · English B2 (CEFR)",
     "canvasCaption": "Interactive 3D topology · drag to rotate",
-    "canvasLayers": "Edge · Services · Data"
+    "canvasLayers": "Edge · Services · Data",
+    "botTag": "MR.BOT // INTERACTIVE · CLICK TO TALK",
+    "scrollCue": "Inspect architecture & works"
   },
   "works": {
     "eyebrow": "Public Projects",

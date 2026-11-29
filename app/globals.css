@@ -74,3 +74,79 @@
   transform: scaleX(1);
   transform-origin: left;
 }
+
+/* Architectural studio backdrop behind the transparent 3D robot canvas */
+.hero-stage-backdrop {
+  background: radial-gradient(
+    54% 50% at 52% 54%,
+    rgba(224, 167, 20, 0.12) 0%,
+    rgba(223, 219, 208, 0.68) 45%,
+    rgba(244, 242, 237, 0) 78%
+  );
+}
+
+.hero-stage-grid {
+  background-size: 24px 24px;
+  background-image:
+    linear-gradient(to right, rgba(14, 14, 13, 0.068) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 14, 13, 0.068) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(
+    ellipse 68% 64% at 52% 52%,
+    #000 22%,
+    transparent 76%
+  );
+  mask-image: radial-gradient(
+    ellipse 68% 64% at 52% 52%,
+    #000 22%,
+    transparent 76%
+  );
+}
+
+/* Tactile offset shadow harmonized with MrBot's speech bubble */
+.editorial-btn {
+  box-shadow: 3px 3px 0px #0e0e0d;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px #0e0e0d;
+  }
+
+  .editorial-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #0e0e0d;
+  }
+
+  @keyframes heroFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-enter {
+    animation: heroFadeUp 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-enter-delay-1 {
+    animation-delay: 70ms;
+  }
+
+  .hero-enter-delay-2 {
+    animation-delay: 140ms;
+  }
+
+  .hero-enter-delay-3 {
+    animation-delay: 210ms;
+  }
+}
