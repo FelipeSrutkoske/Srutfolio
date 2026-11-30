@@ -29,19 +29,19 @@ export default function AboutContact() {
       id="about"
       className="border-t border-rule-strong bg-ink text-paper"
     >
-      <div className="mx-auto max-w-container-max px-4 py-20 md:px-8 md:py-24">
+      <div className="mx-auto max-w-container-max px-4 py-14 md:px-8 md:py-20">
         <div className="grid items-center gap-12 md:grid-cols-12">
           {/* Portrait */}
           <div className="md:col-span-4">
             <div className="relative aspect-[4/5] w-full max-w-xs overflow-hidden border border-paper/25 bg-paper-alt">
               <Image
-                src="/fotoPerfilOficial.png"
+                src="/fotoPerfilOficial.webp"
                 alt={profile.name}
                 fill
                 sizes="(max-width: 768px) 320px, 340px"
                 className="object-cover grayscale contrast-115 transition-all duration-500 hover:grayscale-0"
               />
-              <div className="absolute bottom-3 left-3 bg-mustard px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-ink">
+              <div className="absolute bottom-3 left-3 bg-ink/85 px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-paper backdrop-blur-sm">
                 {pick(locale, profile.location, profile.locationEn)}
               </div>
             </div>
@@ -49,8 +49,8 @@ export default function AboutContact() {
 
           {/* Bio & Direct Contact */}
           <div className="md:col-span-8">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-mustard">
-              {t("eyebrow")}
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-paper/70">
+              <span className="text-mustard">04</span> — {t("eyebrow")}
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">
               {t("heading")}
@@ -90,30 +90,36 @@ export default function AboutContact() {
                   </>
                 )}
               </button>
+            </div>
 
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs uppercase tracking-wider text-paper/80">
               <a
                 href={profile.resumePath}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-paper/30 px-4 py-3 font-mono text-xs uppercase tracking-wider text-paper transition-colors hover:border-mustard hover:text-mustard"
+                className="editorial-link py-1 transition-colors hover:text-mustard"
               >
                 {t("resume")} ↗
               </a>
-
+              <span aria-hidden="true" className="text-paper/30">
+                ·
+              </span>
               <a
                 href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-paper/30 px-4 py-3 font-mono text-xs uppercase tracking-wider text-paper transition-colors hover:border-mustard hover:text-mustard"
+                className="editorial-link py-1 transition-colors hover:text-mustard"
               >
                 GitHub ↗
               </a>
-
+              <span aria-hidden="true" className="text-paper/30">
+                ·
+              </span>
               <a
                 href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-paper/30 px-4 py-3 font-mono text-xs uppercase tracking-wider text-paper transition-colors hover:border-mustard hover:text-mustard"
+                className="editorial-link py-1 transition-colors hover:text-mustard"
               >
                 LinkedIn ↗
               </a>

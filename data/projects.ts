@@ -17,6 +17,16 @@ export interface TechnicalDecision {
   tradeoffEn: string;
 }
 
+export interface ProjectMedia {
+  type: "image" | "video";
+  src: string;
+  alt: string;
+  altEn: string;
+  poster?: string;
+  caption?: string;
+  captionEn?: string;
+}
+
 export interface Project {
   id: "vehigo" | "go-vit" | "trackit" | "look4";
   slug: string;
@@ -40,6 +50,12 @@ export interface Project {
   highlightsEn: string[];
   decisions: TechnicalDecision[];
   architectureNodes: ArchitectureNode[];
+  /**
+   * Optional screenshots/GIFs/videos stored under `public/projects/`.
+   * Adding entries here enables the "Arquitetura | Produto" toggle on project cards
+   * and the media gallery inside each case study page.
+   */
+  media?: ProjectMedia[];
   links: {
     repo: string;
     demo?: string;

@@ -27,8 +27,8 @@ export default function CopyCommand({
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 border border-rule-strong bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">
-      <code className="overflow-x-auto whitespace-nowrap text-[11px] sm:text-xs">
+    <div className="flex min-w-0 items-center justify-between gap-3 border border-rule-strong bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">
+      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-[11px] sm:text-xs">
         <span className="mr-2 select-none text-mustard">$</span>
         {command}
       </code>

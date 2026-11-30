@@ -4,6 +4,8 @@ export interface ProductionStory {
   tagEn: string;
   title: string;
   titleEn: string;
+  outcomeHighlight: string;
+  outcomeHighlightEn: string;
   context: string;
   contextEn: string;
   execution: string;
@@ -52,6 +54,8 @@ export const productionExperience: ProductionExperienceData = {
       tagEn: "End-to-end delivery",
       title: "Módulo de Ordem de Serviço do zero",
       titleEn: "Service Order module from scratch",
+      outcomeHighlight: "Zero incidentes pós-deploy",
+      outcomeHighlightEn: "Zero post-deploy incidents",
       context:
         "Funcionalidade contratada por cliente para controle operacional dentro do sistema corporativo existente.",
       contextEn:
@@ -61,9 +65,9 @@ export const productionExperience: ProductionExperienceData = {
       executionEn:
         "Designed the relational schema, created tables and constraints in MySQL/Oracle, implemented PHP backend endpoints, UI screens, integrations, and tests under Git.",
       outcome:
-        "Módulo implantado em produção via SSH com rastreabilidade completa da operação do cliente.",
+        "Entregue em produção via SSH e adotado na operação diária do cliente com zero incidentes após o deploy.",
       outcomeEn:
-        "Deployed to production over SSH as a complete workflow adopted in daily client operations.",
+        "Shipped to production over SSH and adopted in daily client operations with zero post-deploy incidents.",
       stack: ["PHP", "MySQL", "Oracle", "Linux SSH"],
     },
     {
@@ -72,18 +76,20 @@ export const productionExperience: ProductionExperienceData = {
       tagEn: "Multi-tenant · Backend",
       title: "Alertas automatizados de faturamento",
       titleEn: "Automated multi-tenant billing alerts",
+      outcomeHighlight: "Zero reenvios manuais",
+      outcomeHighlightEn: "Zero manual resends",
       context:
-        "Empresas clientes precisavam acompanhar variações de vendas de passagens, cancelamentos e percentuais sem depender de conferência manual.",
+        "Antes, a equipe precisava conferir e reenviar manualmente alertas de faturamento quase todos os dias, cliente por cliente.",
       contextEn:
-        "Client companies needed timely visibility into ticket sales, cancellations, and percentage swings without manual reporting.",
+        "Previously, the team had to manually check and resend billing alerts almost every day, one client at a time.",
       execution:
         "Desenvolvimento integral da API em Node.js, queries SQL por empresa cliente, estrutura de banco e disparos automáticos de e-mail via Nodemailer para cada usuário cadastrado.",
       executionEn:
         "Built the Node.js API, per-tenant SQL queries, database structures, and automated email dispatching via Nodemailer for every registered recipient.",
       outcome:
-        "Módulo entregue em produção atendendo todas as empresas clientes da base multi-tenant.",
+        "Eliminou os reenvios manuais diários — após entrar em produção, o fluxo passou a rodar sem precisar de reenvio manual.",
       outcomeEn:
-        "Shipped to production serving all client companies across the multi-tenant environment.",
+        "Eliminated daily one-by-one manual resends — once live in production, alerts ran reliably with zero manual resends.",
       stack: ["Node.js", "Nodemailer", "SQL", "Deploy Linux"],
     },
     {
@@ -92,6 +98,8 @@ export const productionExperience: ProductionExperienceData = {
       tagEn: "Automation & Reliability",
       title: "Monitoramento de disco em VMs e validação de importações",
       titleEn: "VM disk monitoring & cross-database import validation",
+      outcomeHighlight: "Checagem automática via SSH",
+      outcomeHighlightEn: "Automated SSH checks",
       context:
         "Rotinas críticas de infraestrutura e migração de dados exigiam checagens repetitivas em múltiplos servidores e bases de clientes.",
       contextEn:
@@ -112,6 +120,8 @@ export const productionExperience: ProductionExperienceData = {
       tagEn: "Production Incident · Security",
       title: "Diagnóstico e mitigação de comprometimento Linux",
       titleEn: "Linux server compromise investigation & mitigation",
+      outcomeHighlight: "Acesso indevido contido",
+      outcomeHighlightEn: "Unauthorized access contained",
       context:
         "Comportamento anômalo identificado em servidor Linux de produção exigindo investigação imediata de processos e acessos.",
       contextEn:

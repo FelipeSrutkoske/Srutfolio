@@ -15,12 +15,6 @@
     }
   }
 
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-snap-type: y proximity;
-    }
-  }
-
   body {
     background-color: #f4f2ed;
     color: #0e0e0d;

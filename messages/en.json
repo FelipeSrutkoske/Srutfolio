@@ -15,19 +15,18 @@
   },
   "hero": {
     "status": "Open to remote roles · Brazil & International",
-    "headline": "Backend & fullstack engineering for production systems.",
-    "subcopy": "I build APIs, microservices, relational schemas, and web/mobile applications with Node.js, TypeScript, Go, and Linux — from architecture to SSH deployment.",
+    "statusShort": "Remote · Brazil & International",
+    "headline": "Reliable software, from first commit to production Linux.",
+    "subcopy": "I build backends, automation, and web/mobile interfaces with Node.js, TypeScript, Go, and Linux — used to solving real production issues, not just local demos.",
     "ctaPrimary": "Explore projects",
     "ctaSecondary": "Download resume",
     "factProductionLabel": "Production",
-    "factProductionValue": "1 year operating multi-tenant ERP systems (PHP, Node, MySQL, Oracle, Linux)",
+    "factProductionValue": "1 year operating and shipping multi-tenant ERP on Linux",
     "factSystemsLabel": "Open Source",
-    "factSystemsValue": "Node/Nginx/Redis microservices, Go terminal UI, and Rust Linux utility",
-    "factLanguageLabel": "Languages",
-    "factLanguageValue": "Native Portuguese · English B2 (CEFR)",
-    "canvasCaption": "Interactive 3D topology · drag to rotate",
-    "canvasLayers": "Edge · Services · Data",
-    "botTag": "MR.BOT // INTERACTIVE · CLICK TO TALK",
+    "factSystemsValue": "Node/Nginx/Redis microservices, Go terminal UI, and Rust Linux app",
+    "factCasesLabel": "Case studies",
+    "factCasesValue": "4 public projects with architecture diagrams and trade-offs",
+    "botTag": "MR.BOT · CLICK TO TALK",
     "scrollCue": "Inspect architecture & works"
   },
   "works": {
@@ -38,7 +37,9 @@
     "repo": "GitHub",
     "moreLabel": "Systems & Linux Desktop",
     "copyCmd": "Copy",
-    "copiedCmd": "Copied"
+    "copiedCmd": "Copied",
+    "tabArchitecture": "Architecture",
+    "tabProduct": "Product"
   },
   "production": {
     "eyebrow": "Production Engineering",
@@ -47,13 +48,14 @@
     "contextLabel": "Context",
     "executionLabel": "Execution",
     "outcomeLabel": "Outcome",
+    "detailsSummary": "Inspect context & execution",
     "educationLabel": "Education",
     "languagesLabel": "Languages"
   },
   "skills": {
-    "eyebrow": "Technical Stack",
-    "heading": "Tools mapped to real production and projects.",
-    "subheading": "Select any technology to inspect where it was used and jump straight to the matching case study or production work.",
+    "eyebrow": "Tools & Context",
+    "heading": "Tools applied in production and projects.",
+    "subheading": "Select any item to see where it was applied in practice.",
     "appliedIn": "Applied in:"
   },
   "caseStudy": {
@@ -62,6 +64,7 @@
     "role": "Role",
     "source": "Source",
     "problemTitle": "Context & problem",
+    "productMediaTitle": "Product preview",
     "architectureTitle": "System architecture",
     "architectureHint": "Select any layer to inspect responsibilities, protocol, and stack.",
     "decisionsTitle": "Technical decisions & trade-offs",

@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/navigation";
 import { projects } from "@/data/projects";
 import { pick } from "@/lib/localize";
-import ProjectBlueprint from "@/components/project-blueprint";
+import ProjectVisual from "@/components/project-visual";
 import CopyCommand from "@/components/copy-command";
 
 export default function SelectedWorks({ locale }: { locale: string }) {
@@ -15,13 +15,13 @@ export default function SelectedWorks({ locale }: { locale: string }) {
   return (
     <section
       id="works"
-      className="mx-auto max-w-container-max scroll-mt-16 px-4 py-20 md:px-8 md:py-24 lg:snap-start"
+      className="mx-auto max-w-container-max scroll-mt-16 px-4 py-14 md:px-8 md:py-20"
     >
       {/* Section Header */}
       <div className="grid gap-5 border-b border-rule-strong pb-8 md:grid-cols-12 md:items-end">
         <div className="md:col-span-7">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-mustard-deep">
-            {t("eyebrow")}
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+            <span className="text-mustard-deep">01</span> — {t("eyebrow")}
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl md:text-5xl">
             {t("heading")}
@@ -33,24 +33,26 @@ export default function SelectedWorks({ locale }: { locale: string }) {
       </div>
 
       {/* Featured Public Projects */}
-      <div className="mt-12 space-y-16 md:space-y-20">
+      <div className="mt-10 space-y-12 md:mt-12 md:space-y-16">
         {featured.map((project, index) => {
           const isEven = index % 2 === 1;
           return (
             <article
               key={project.id}
-              className="grid items-center gap-8 border-b border-rule pb-14 last:border-b-0 last:pb-0 md:grid-cols-12 md:gap-10"
+              className="grid items-center gap-7 border-b border-rule pb-12 last:border-b-0 last:pb-0 md:grid-cols-12 md:gap-10 md:pb-14"
             >
-              <div className={`md:col-span-6 ${isEven ? "md:order-2" : ""}`}>
-                <Link
+              <div className={`min-w-0 md:col-span-6 ${isEven ? "md:order-2" : ""}`}>
+                <ProjectVisual
+                  projectId={project.id}
+                  media={project.media}
+                  locale={locale}
                   href={`/projects/${project.slug}`}
-                  className="group block transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  <ProjectBlueprint projectId={project.id} />
-                </Link>
+                  architectureLabel={t("tabArchitecture")}
+                  productLabel={t("tabProduct")}
+                />
               </div>
 
-              <div className={`md:col-span-6 ${isEven ? "md:order-1" : ""}`}>
+              <div className={`min-w-0 md:col-span-6 ${isEven ? "md:order-1" : ""}`}>
                 <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-ink-muted">
                   <span>{pick(locale, project.category, project.categoryEn)}</span>
                   <span>{project.year}</span>
@@ -91,7 +93,7 @@ export default function SelectedWorks({ locale }: { locale: string }) {
                 <div className="mt-7 flex flex-wrap items-center gap-5">
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="inline-flex items-center gap-2 bg-mustard px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-ink hover:text-paper"
+                    className="editorial-btn inline-flex items-center gap-2 border border-ink bg-ink px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-paper hover:bg-mustard hover:text-ink"
                   >
                     {t("viewCase")}
                     <ArrowUpRight className="h-4 w-4" />

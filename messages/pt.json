@@ -15,19 +15,18 @@
   },
   "hero": {
     "status": "Disponível para vagas remotas · Brasil & Internacional",
-    "headline": "Engenharia backend e fullstack para sistemas em produção.",
-    "subcopy": "Projeto APIs, microsserviços, modelagem relacional e interfaces web/mobile com Node.js, TypeScript, Go e Linux — da arquitetura ao deploy via SSH.",
+    "statusShort": "Remoto · Brasil & Internacional",
+    "headline": "Software sólido, do primeiro commit ao servidor em produção.",
+    "subcopy": "Desenvolvo backends, automações e interfaces com Node.js, TypeScript, Go e Linux — acostumado a resolver problema real em produção, não só em ambiente local.",
     "ctaPrimary": "Explorar projetos",
     "ctaSecondary": "Baixar currículo",
     "factProductionLabel": "Produção",
-    "factProductionValue": "1 ano em ERP multi-empresa (PHP, Node, MySQL, Oracle, Linux)",
+    "factProductionValue": "1 ano sustentando e evoluindo ERP multi-empresa em Linux",
     "factSystemsLabel": "Open Source",
     "factSystemsValue": "Microsserviços Node/Nginx/Redis, CLI em Go e app Linux em Rust",
-    "factLanguageLabel": "Idiomas",
-    "factLanguageValue": "Português nativo · Inglês B2 (CEFR)",
-    "canvasCaption": "Topologia 3D interativa · arraste para girar",
-    "canvasLayers": "Edge · Services · Data",
-    "botTag": "MR.BOT // INTERATIVO · CLIQUE PARA CONVERSAR",
+    "factCasesLabel": "Estudos de caso",
+    "factCasesValue": "4 projetos públicos com diagramas e trade-offs documentados",
+    "botTag": "MR.BOT · CLIQUE PARA CONVERSAR",
     "scrollCue": "Ver arquitetura & projetos"
   },
   "works": {
@@ -38,7 +37,9 @@
     "repo": "GitHub",
     "moreLabel": "Sistemas & Desktop Linux",
     "copyCmd": "Copiar",
-    "copiedCmd": "Copiado"
+    "copiedCmd": "Copiado",
+    "tabArchitecture": "Arquitetura",
+    "tabProduct": "Produto"
   },
   "production": {
     "eyebrow": "Engenharia em Produção",
@@ -47,13 +48,14 @@
     "contextLabel": "Contexto",
     "executionLabel": "Execução",
     "outcomeLabel": "Entrega",
+    "detailsSummary": "Ver contexto e execução",
     "educationLabel": "Formação",
     "languagesLabel": "Idiomas"
   },
   "skills": {
-    "eyebrow": "Capacidades Técnicas",
-    "heading": "Stack aplicada em produção e projetos.",
-    "subheading": "Selecione qualquer tecnologia para ver o contexto real de uso e ir direto para os projetos ou relatos onde ela foi aplicada.",
+    "eyebrow": "Ferramentas & Contexto",
+    "heading": "Tecnologias usadas em produção e projetos.",
+    "subheading": "Clique em qualquer item para ver onde foi aplicado na prática.",
     "appliedIn": "Aplicada em:"
   },
   "caseStudy": {
@@ -62,6 +64,7 @@
     "role": "Papel",
     "source": "Código",
     "problemTitle": "Contexto e problema",
+    "productMediaTitle": "Visual do produto",
     "architectureTitle": "Arquitetura do sistema",
     "architectureHint": "Selecione uma camada para inspecionar responsabilidades, protocolo e stack.",
     "decisionsTitle": "Decisões técnicas e trade-offs",

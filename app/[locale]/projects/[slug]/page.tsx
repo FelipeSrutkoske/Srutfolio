@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
@@ -8,7 +9,7 @@ import { projects, getProjectBySlug } from "@/data/projects";
 import { pick } from "@/lib/localize";
 import { Link } from "@/navigation";
 import EditorialNav from "@/components/editorial-nav";
-import ProjectBlueprint from "@/components/project-blueprint";
+import ProjectVisual from "@/components/project-visual";
 import ArchitectureDiagram from "@/components/architecture-diagram";
 import CopyCommand from "@/components/copy-command";
 import AboutContact from "@/components/sections/about-contact";
@@ -98,7 +99,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         <header className="mt-8 border-b border-rule-strong pb-10">
           <div className="grid gap-6 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <span className="inline-block bg-mustard px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-ink">
+              <span className="inline-block border border-rule-strong bg-paper-alt px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-ink">
                 {pick(locale, project.category, project.categoryEn)}
               </span>
               <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ink sm:text-6xl">
@@ -131,7 +132,13 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         {/* Blueprint + Problem Context */}
         <section className="mt-12 grid items-start gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <ProjectBlueprint projectId={project.id} />
+            <ProjectVisual
+              projectId={project.id}
+              media={project.media}
+              locale={locale}
+              architectureLabel={tw("tabArchitecture")}
+              productLabel={tw("tabProduct")}
+            />
           </div>
 
           <div className="space-y-6 lg:col-span-5">
@@ -176,6 +183,55 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             </div>
           </div>
         </section>
+
+        {/* Optional Product Media Gallery (enabled when media has 2+ items) */}
+        {project.media && project.media.length > 1 && (
+          <section className="mt-16">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-mustard-deep">
+              {t("productMediaTitle")}
+            </h2>
+            <div className="mt-4 grid gap-6 md:grid-cols-2">
+              {project.media.map((item) => (
+                <figure
+                  key={item.src}
+                  className="overflow-hidden border border-rule-strong bg-paper-alt"
+                >
+                  <div className="relative aspect-[16/10] w-full bg-paper">
+                    {item.type === "video" ? (
+                      <video
+                        src={item.src}
+                        poster={item.poster}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        aria-label={pick(locale, item.alt, item.altEn)}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <Image
+                        src={item.src}
+                        alt={pick(locale, item.alt, item.altEn)}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover"
+                      />
+                    )}
+                  </div>
+                  {(item.caption || item.captionEn) && (
+                    <figcaption className="border-t border-rule px-4 py-2.5 font-mono text-xs text-ink-muted">
+                      {pick(
+                        locale,
+                        item.caption ?? "",
+                        item.captionEn ?? item.caption ?? ""
+                      )}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Interactive Layered Architecture */}
         <section className="mt-16">

@@ -20,12 +20,12 @@ export default function EngineeringProof({ locale }: { locale: string }) {
   return (
     <section
       id="skills"
-      className="mx-auto max-w-container-max scroll-mt-16 px-4 py-20 md:px-8 md:py-24"
+      className="mx-auto max-w-container-max scroll-mt-16 px-4 py-14 md:px-8 md:py-20"
     >
       <div className="grid gap-5 border-b border-rule-strong pb-8 md:grid-cols-12 md:items-end">
         <div className="md:col-span-7">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-mustard-deep">
-            {t("eyebrow")}
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+            <span className="text-mustard-deep">03</span> — {t("eyebrow")}
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl md:text-5xl">
             {t("heading")}
@@ -71,21 +71,23 @@ export default function EngineeringProof({ locale }: { locale: string }) {
         </div>
       </div>
 
-      {/* 3 Capability Pillars */}
-      <div className="mt-8 grid gap-6 md:grid-cols-3">
+      {/* Compact 3-Row Interactive Chip Matrix */}
+      <div className="mt-6 divide-y divide-rule border-y border-rule-strong">
         {skillPillars.map((pillar) => (
           <div
             key={pillar.id}
-            className="flex flex-col border border-rule-strong bg-paper p-6"
+            className="grid gap-3 py-4 md:grid-cols-12 md:items-center md:gap-6 md:py-5"
           >
-            <h3 className="font-display text-xl font-bold text-ink">
-              {pick(locale, pillar.title, pillar.titleEn)}
-            </h3>
-            <p className="mt-1 text-sm text-ink-muted">
-              {pick(locale, pillar.subtitle, pillar.subtitleEn)}
-            </p>
+            <div className="md:col-span-4">
+              <h3 className="font-display text-base font-bold text-ink sm:text-lg">
+                {pick(locale, pillar.title, pillar.titleEn)}
+              </h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+                {pick(locale, pillar.subtitle, pillar.subtitleEn)}
+              </p>
+            </div>
 
-            <div className="mt-6 space-y-2.5">
+            <div className="flex flex-wrap gap-2 md:col-span-8">
               {pillar.items.map((item) => {
                 const isSelected = activeTech === item.name;
                 return (
@@ -94,33 +96,13 @@ export default function EngineeringProof({ locale }: { locale: string }) {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setActiveTech(item.name)}
-                    className={`w-full border p-3 text-left transition-all ${
+                    className={`inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-xs transition-all ${
                       isSelected
-                        ? "border-ink bg-mustard text-ink shadow-[3px_3px_0px_#0E0E0D]"
-                        : "border-rule bg-paper-alt/50 text-ink hover:border-ink"
+                        ? "border-ink bg-mustard font-bold text-ink shadow-[2px_2px_0px_#0E0E0D]"
+                        : "border-rule-strong bg-paper text-ink hover:border-ink hover:bg-paper-alt"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold">
-                        {item.name}
-                      </span>
-                      <span
-                        className={`shrink-0 px-1.5 py-0.5 font-mono text-[10px] uppercase ${
-                          isSelected
-                            ? "bg-ink text-mustard"
-                            : "border border-rule-strong text-ink-muted"
-                        }`}
-                      >
-                        {pick(locale, item.context, item.contextEn)}
-                      </span>
-                    </div>
-                    <p
-                      className={`mt-1.5 text-xs leading-relaxed ${
-                        isSelected ? "text-ink/90" : "text-ink-muted"
-                      }`}
-                    >
-                      {pick(locale, item.note, item.noteEn)}
-                    </p>
+                    <span>{item.name}</span>
                   </button>
                 );
               })}
