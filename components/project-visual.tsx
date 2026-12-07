@@ -25,7 +25,7 @@ export default function ProjectVisual({
   architectureLabel,
   productLabel,
 }: ProjectVisualProps) {
-  const [view, setView] = useState<"architecture" | "product">("architecture");
+  const [view, setView] = useState<"architecture" | "product">(media?.length ? "product" : "architecture");
   const [activeIndex, setActiveIndex] = useState(0);
 
   const hasMedia = Boolean(media && media.length > 0);
@@ -66,7 +66,7 @@ export default function ProjectVisual({
             alt={pick(locale, currentMedia.alt, currentMedia.altEn)}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover"
+            className="object-contain"
           />
         )}
       </div>

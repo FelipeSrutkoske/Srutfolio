@@ -1,5 +1,5 @@
 import "@/app/globals.css";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import {
   getMessages,
@@ -14,22 +14,15 @@ import type { ReactNode } from "react";
 import { routing } from "@/i18n";
 import { profile } from "@/data/profile";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const display = localFont({
+  src: "../fonts/archivo.ttf",
   variable: "--font-display",
   display: "swap",
 });
-
-const inter = Inter({
-  subsets: ["latin"],
+const body = localFont({
+  src: "../fonts/instrument.ttf",
   variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
+  weight: "400 700",
   display: "swap",
 });
 
@@ -117,11 +110,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   };
 
   return (
-    <html
-      lang={locale}
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="paper-grain bg-paper font-sans text-ink antialiased">
+    <html lang={locale} className={`${display.variable} ${body.variable}`}>
+      <body className="bg-paper font-sans text-ink antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

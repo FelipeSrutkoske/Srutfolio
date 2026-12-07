@@ -16,7 +16,7 @@ export default function ProjectBlueprint({
       }`}
     >
       {projectId === "vehigo" && <VehiGoBlueprint />}
-      {projectId === "go-vit" && <GoVitBlueprint />}
+      {projectId === "ygg" && <YggBlueprint />}
       {projectId === "trackit" && <TrackItBlueprint />}
       {projectId === "look4" && <Look4Blueprint />}
     </div>
@@ -153,11 +153,11 @@ function VehiGoBlueprint() {
   );
 }
 
-function GoVitBlueprint() {
+function YggBlueprint() {
   return (
     <div className="flex h-full flex-col justify-between p-4 sm:p-5">
       <div className="flex items-center justify-between border-b border-rule pb-2 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-        <span>ARCHITECTURE // GO-VIT</span>
+        <span>ARCHITECTURE // YGG</span>
         <span className="bg-mustard px-1.5 py-0.5 font-bold text-ink">
           SINGLE GO BINARY
         </span>
@@ -167,7 +167,7 @@ function GoVitBlueprint() {
         viewBox="0 0 560 220"
         className="my-2 h-auto w-full"
         role="img"
-        aria-label="go-vit internal flow: TUI event loop with Vim bindings to Go os/exec runner and diff/conflict parser operating on local Git repo and $EDITOR"
+        aria-label="Ygg internal flow: TUI event loop with Vim bindings to Go os/exec runner and diff/conflict parser operating on local Git repo and $EDITOR"
       >
         <defs>
           <marker

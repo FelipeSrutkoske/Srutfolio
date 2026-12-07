@@ -28,7 +28,7 @@ export interface ProjectMedia {
 }
 
 export interface Project {
-  id: "vehigo" | "go-vit" | "trackit" | "look4";
+  id: "vehigo" | "ygg" | "trackit" | "look4";
   slug: string;
   featured: boolean;
   year: string;
@@ -197,115 +197,42 @@ export const projects: Project[] = [
     },
   },
   {
-    id: "go-vit",
-    slug: "go-vit",
+    id: "ygg",
+    slug: "ygg",
     featured: true,
     year: "2026",
     category: "Open Source · Go CLI / TUI",
     categoryEn: "Open Source · Go CLI / TUI",
     role: "Autor e mantenedor (Golang)",
     roleEn: "Author & maintainer (Golang)",
-    title: "go-vit",
-    titleEn: "go-vit",
-    subtitle: "Gerenciador visual de Git para terminal compilado em binário único Go",
-    subtitleEn: "Visual terminal Git manager compiled as a single Go binary",
-    summary:
-      "Ferramenta TUI open-source em Go para navegar branches, inspecionar diffs coloridos linha a linha, fazer stage/commit, stash e resolver conflitos de merge sem sair do terminal.",
-    summaryEn:
-      "Open-source Go terminal UI for managing branches, inspecting line-by-line semantic diffs, staging/committing, stashing, and resolving merge conflicts without leaving the terminal.",
-    problem:
-      "Alternar entre comandos Git longos no shell e IDEs pesadas interrompe o ritmo durante revisões e merges. O go-vit entrega uma interface de terminal rápida, operável inteiramente pelo teclado e distribuída como binário único via `go install`.",
-    problemEn:
-      "Context-switching between verbose Git commands and heavy GUI clients breaks flow during reviews and merges. go-vit provides a keyboard-driven terminal workflow distributed as a single binary via `go install`.",
-    stack: ["Go", "TUI", "Git CLI", "os/exec", "Open Source"],
-    installCommand: "go install github.com/FelipeSrutkoske/go-vit@latest",
-    highlights: [
-      "Distribuído como binário único instalável via `go install github.com/FelipeSrutkoske/go-vit@latest`",
-      "Troca segura de branches locais e remotas com fluxo automático de Stash + Switch",
-      "Visualização de diff linha a linha com destaque semântico (+ / -) e navegação estilo Vim (j/k/g/G)",
-      "Detecção visual de conflitos de merge com resolução rápida (Ours / Theirs) ou abertura direta no `$EDITOR`",
-    ],
-    highlightsEn: [
-      "Distributed as a single binary installable via `go install github.com/FelipeSrutkoske/go-vit@latest`",
-      "Safe local/remote branch switching with automatic Stash + Switch support",
-      "Line-by-line semantic diff viewer (+ / -) with Vim-style keyboard navigation (j/k/g/G)",
-      "Visual merge conflict detector offering Ours / Theirs quick actions or direct handoff to `$EDITOR`",
-    ],
-    decisions: [
-      {
-        decision: "Orquestrar o Git nativo via `os/exec` em vez de bindings C (`libgit2`)",
-        decisionEn: "Shell out to native `git` via `os/exec` instead of C bindings (`libgit2`)",
-        rationale:
-          "Elimina dependências CGO, mantém compilação cruzada simples (`go install` puro) e herda automaticamente chaves SSH, hooks e `.gitconfig` do usuário.",
-        rationaleEn:
-          "Avoids CGO build friction, keeps `go install` self-contained across platforms, and automatically respects user SSH keys, hooks, and `.gitconfig`.",
-        tradeoff:
-          "Exige parsing cuidadoso da saída de comandos Git em vez de structs C; resolvido isolando os parsers em uma camada dedicada de execução.",
-        tradeoffEn:
-          "Requires careful parsing of Git stdout instead of typed C structs; handled by isolating command runners and parsers in a dedicated layer.",
-      },
-      {
-        decision: "Fluxo de Stash + Switch integrado na troca de branches",
-        decisionEn: "Built-in Stash + Switch safety flow on branch checkout",
-        rationale:
-          "Evita erros comuns ao trocar de branch com alterações pendentes na árvore de trabalho.",
-        rationaleEn:
-          "Prevents broken checkouts when switching branches with uncommitted working-tree changes.",
-        tradeoff:
-          "Adiciona estado intermediário na pilha de stash; tratado deixando explícita a ação no painel antes da execução.",
-        tradeoffEn:
-          "Adds an explicit stash entry to track; kept transparent by surfacing the action clearly in the UI before executing.",
-      },
-      {
-        decision: "Resolução rápida (Ours / Theirs) com fallback direto para `$EDITOR`",
-        decisionEn: "Quick Ours / Theirs conflict resolution with `$EDITOR` fallback",
-        rationale:
-          "Resolve conflitos simples em um atalho sem tentar reimplementar um editor de texto completo dentro da TUI.",
-        rationaleEn:
-          "Handles straightforward conflicts in one keypress without reimplementing a full text editor inside the TUI.",
-        tradeoff:
-          "Conflitos parciais dependem do editor configurado no ambiente; decisão intencional para manter a ferramenta leve e previsível.",
-        tradeoffEn:
-          "Complex partial merges hand off to the user's configured editor; an intentional boundary to keep the tool focused and lightweight.",
-      },
-    ],
+    title: "Ygg",
+    titleEn: "Ygg",
+    subtitle: "Git no terminal, com um resolvedor de conflitos por trecho",
+    subtitleEn: "Git in the terminal, with a chunk-by-chunk merge tool",
+    summary: "Um gerenciador visual de Git escrito em Go. Revise alterações, troque de branch e resolva conflitos no terminal.",
+    summaryEn: "A visual Git client written in Go. Review changes, switch branches and resolve conflicts in the terminal.",
+    problem: "Quando duas pessoas alteram a mesma linha, o Git deixa a escolha para quem faz o merge. O Ygg mostra as duas versões e monta uma prévia do arquivo enquanto você decide.",
+    problemEn: "When two people change the same line, Git leaves the choice to whoever merges it. Ygg shows both versions and previews the file as you decide.",
+    stack: ["Go", "Bubble Tea", "Lip Gloss", "Git"],
+    installCommand: "go install github.com/FelipeSrutkoske/Ygg@latest",
+    highlights: ["Compare o diff lado a lado ou em uma coluna.", "Escolha a sua versão, a recebida ou ambas a cada trecho.", "Veja o comando Git correspondente no rodapé."],
+    highlightsEn: ["Compare diffs side by side or in one column.", "Keep either version or both for each chunk.", "See the corresponding Git command in the footer."],
+    decisions: [{
+      decision: "Prévia antes de salvar o merge",
+      decisionEn: "Preview the merge before saving",
+      rationale: "Cada escolha atualiza o resultado do trecho. O usuário pode desfazer e conferir o arquivo antes de gravar.",
+      rationaleEn: "Each choice updates the resulting chunk. Users can undo a choice and check the file before writing it.",
+      tradeoff: "Salvar exige uma confirmação depois de revisar os trechos.",
+      tradeoffEn: "Saving requires confirmation after reviewing the chunks."
+    }],
     architectureNodes: [
-      {
-        id: "tui",
-        label: "TUI Event Loop",
-        layer: "client",
-        protocol: "TTY / Keybindings",
-        tech: "Go • Vim Navigation",
-        description:
-          "Interface em abas (Branches / Alterações e Conflitos) controlada integralmente pelo teclado.",
-        descriptionEn:
-          "Tabbed terminal UI (Branches / Changes & Conflicts) driven entirely by keyboard shortcuts.",
-      },
-      {
-        id: "runner",
-        label: "Git Command Runner",
-        layer: "service",
-        protocol: "os/exec · stdout",
-        tech: "Go Standard Library",
-        description:
-          "Executa status, diff, checkout, stash, fetch/pull e isola o parsing de hunks e marcadores de conflito.",
-        descriptionEn:
-          "Runs status, diff, checkout, stash, fetch/pull and isolates diff hunk and conflict-marker parsing.",
-      },
-      {
-        id: "repo",
-        label: "Repositório Local & $EDITOR",
-        layer: "data",
-        protocol: "Git Plumbing / Filesystem",
-        tech: "Git • $EDITOR",
-        description:
-          "Opera diretamente sobre o repositório local preservando hooks/SSH e abre conflitos complexos no editor padrão.",
-        descriptionEn:
-          "Operates directly against the local repo while preserving hooks/SSH, handing off complex edits to `$EDITOR`.",
-      },
+      { id: "tui", label: "TUI", layer: "client", tech: "Bubble Tea", description: "Recebe teclas e cliques.", descriptionEn: "Handles keystrokes and clicks." },
+      { id: "git", label: "Git CLI", layer: "service", tech: "Go", description: "Executa comandos Git e lê os resultados.", descriptionEn: "Runs Git commands and reads their output." },
+      { id: "repo", label: ".git", layer: "data", tech: "Git", description: "Mantém branches, histórico e área de stage.", descriptionEn: "Stores branches, history and the staging area." }
     ],
+    media: [{ type: "image", src: "/ygg-conflict.webp", alt: "Resolvedor de conflitos do Ygg", altEn: "Ygg merge conflict resolver" }],
     links: {
-      repo: "https://github.com/FelipeSrutkoske/go-vit",
+      repo: "https://github.com/FelipeSrutkoske/Ygg",
     },
   },
   {
@@ -319,8 +246,8 @@ export const projects: Project[] = [
     roleEn: "Solo engineering (API, Web dashboard, Mobile app, and relational schema)",
     title: "TrackIt",
     titleEn: "TrackIt",
-    subtitle: "Plataforma de auditoria e rastreabilidade logística ponta a ponta",
-    subtitleEn: "End-to-end logistics auditability and delivery tracking platform",
+    subtitle: "Painel de despacho e aplicativo para motoristas",
+    subtitleEn: "Dispatch dashboard and driver app",
     summary:
       "Ecossistema fullstack tipado em TypeScript (API NestJS, Dashboard Next.js e App React Native) com modelagem relacional MySQL, Google Maps API, BrasilAPI via fetch nativo e testes em Jest.",
     summaryEn:
@@ -434,6 +361,7 @@ export const projects: Project[] = [
           "Normalized relational database preserving historical integrity across drivers, shipments, and deliveries.",
       },
     ],
+    media: [{ type: "image", src: "/trackit-dispatch.webp", alt: "Painel de entregas com dados de exemplo", altEn: "Dispatch dashboard with sample data" }],
     links: {
       repo: "https://github.com/FelipeSrutkoske/TCC_TrackIt",
     },

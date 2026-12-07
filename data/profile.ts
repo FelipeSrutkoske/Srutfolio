@@ -16,8 +16,8 @@ export interface Profile {
 
 export const profile: Profile = {
   name: "Felipe Srutkoske",
-  role: "Engenheiro Backend & Fullstack",
-  roleEn: "Backend & Fullstack Engineer",
+  role: "Desenvolvedor fullstack",
+  roleEn: "Fullstack developer",
   focusLine: "Node.js, TypeScript, Go & Linux",
   focusLineEn: "Node.js, TypeScript, Go & Linux",
   email: "srutkoske.felipe@gmail.com",

@@ -6,30 +6,8 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const SPEECH_LINES = {
-  pt: [
-    "Olá! 👋",
-    "Node.js, TypeScript, Go & Linux.",
-    "Clique em qualquer projeto para ver os trade-offs.",
-    "Já viu o go-vit? Roda direto no terminal.",
-    "VehiGo: Nginx, 3 serviços, Redis 7 e Postgres.",
-    "1 ano sustentando produção em MySQL e Oracle.",
-    "Look4: binário nativo em Rust + GTK4 no GNOME.",
-    "Disponível para vagas remotas (BR & Intl).",
-    "Inglês B2 — pronto para times distribuídos.",
-    "Curtiu? O currículo em PDF tá logo ali ←",
-  ],
-  en: [
-    "Hey there! 👋",
-    "Node.js, TypeScript, Go & Linux.",
-    "Open any case study to inspect real trade-offs.",
-    "Check out go-vit — single-binary Go TUI.",
-    "VehiGo: Nginx, 3 services, Redis 7 & Postgres.",
-    "1 year running production MySQL, Oracle & Linux.",
-    "Look4: native Rust + GTK4 utility for GNOME.",
-    "Open to remote roles worldwide.",
-    "English B2 — ready for distributed teams.",
-    "Want the short version? Resume PDF is right there ←",
-  ],
+  pt: ["Oi, eu sou o Mr. Bot!", "O Ygg roda no seu terminal.", "O TrackIt foi o TCC do Felipe.", "Tenta mover o mouse. Tô de olho."],
+  en: ["Hi, I’m Mr. Bot!", "Ygg runs in your terminal.", "TrackIt was Felipe’s capstone.", "Move your mouse. I’m watching."],
 };
 
 /* ------------------------------------------------------------------ */
@@ -1456,6 +1434,8 @@ export default function HeroRobot3D() {
       {/* Dynamic speech bubble tracking the roaming robot smoothly */}
       <button
         ref={bubbleRef}
+        tabIndex={isSpeaking ? 0 : -1}
+        aria-hidden={!isSpeaking}
         type="button"
         onClick={handleManualInteract}
         className={`absolute left-0 top-0 z-10 max-w-[260px] cursor-pointer whitespace-normal border border-ink bg-paper px-3.5 py-2 text-center font-mono text-xs font-medium leading-snug text-ink shadow-[3px_3px_0px_#0E0E0D] transition-opacity duration-300 hover:bg-mustard-soft ${
@@ -1486,7 +1466,7 @@ export default function HeroRobot3D() {
             ? "Interactive roaming 3D robot — click to talk"
             : "Robô 3D interativo passeando pelo hero — clique para conversar"
         }
-        className="h-full w-full cursor-pointer select-none focus-visible:outline-none"
+        className="h-full w-full cursor-pointer select-none focus-visible:outline"
       />
     </div>
   );

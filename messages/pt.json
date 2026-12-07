@@ -1,14 +1,14 @@
 {
   "metadata": {
-    "title": "Felipe Srutkoske — Engenheiro Backend & Fullstack",
-    "description": "Portfólio técnico de Felipe Srutkoske: engenharia backend e fullstack com Node.js, TypeScript, Go, bancos relacionais e infraestrutura Linux em produção."
+    "title": "Felipe Srutkoske — Desenvolvedor fullstack",
+    "description": "Ygg, Brokkr e TrackIt. Projetos de Felipe Srutkoske, desenvolvedor em Campo Mourão, PR."
   },
   "nav": {
     "works": "Projetos",
     "production": "Produção",
     "stack": "Stack",
     "contact": "Contato",
-    "cv": "Currículo.pdf",
+    "cv": "Currículo",
     "backHome": "Voltar ao portfólio",
     "menu": "Menu",
     "close": "Fechar"

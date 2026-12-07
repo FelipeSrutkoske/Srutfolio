@@ -1,14 +1,14 @@
 {
   "metadata": {
-    "title": "Felipe Srutkoske — Backend & Fullstack Engineer",
-    "description": "Engineering portfolio of Felipe Srutkoske: backend and fullstack systems built with Node.js, TypeScript, Go, relational databases, and Linux infrastructure."
+    "title": "Felipe Srutkoske — Fullstack developer",
+    "description": "Ygg, Brokkr and TrackIt. Selected projects by Felipe Srutkoske."
   },
   "nav": {
     "works": "Projects",
     "production": "Production",
     "stack": "Stack",
     "contact": "Contact",
-    "cv": "Resume.pdf",
+    "cv": "Resume",
     "backHome": "Back to portfolio",
     "menu": "Menu",
     "close": "Close"

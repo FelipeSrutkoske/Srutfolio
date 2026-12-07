@@ -49,7 +49,7 @@ export const skillPillars: SkillPillar[] = [
         note: "CLIs/TUIs em binário único, orquestração de processos via os/exec e sistemas concorrentes",
         noteEn: "Single-binary CLIs/TUIs, process orchestration via os/exec, and concurrent backend tooling",
         links: [
-          { label: "go-vit", labelEn: "go-vit", href: "/projects/go-vit" },
+          { label: "Ygg", labelEn: "Ygg", href: "/projects/ygg" },
         ],
       },
       {

@@ -13,14 +13,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#F4F2ED",
-        "paper-alt": "#EAE7DF",
-        "paper-deep": "#DFDBD0",
-        ink: "#0E0E0D",
+        paper: "#F6F5F2",
+        "paper-alt": "#EAE8F0",
+        "paper-deep": "#DFDBFA",
+        ink: "#201D2B",
         "ink-muted": "#52504A",
         "ink-subtle": "#78756E",
-        mustard: "#E0A714",
-        "mustard-deep": "#B37E06",
+        mustard: "#C7BEFF",
+        "mustard-deep": "#5141AF",
         "mustard-soft": "rgba(224, 167, 20, 0.14)",
         rule: "rgba(14, 14, 13, 0.14)",
         "rule-strong": "rgba(14, 14, 13, 0.85)",
@@ -28,7 +28,7 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
         sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-jetbrains)", "ui-monospace", "monospace"],
+        mono: ["ui-monospace", "ui-monospace", "monospace"],
       },
       maxWidth: {
         "container-max": "1240px",
