@@ -22,6 +22,7 @@ export default function HeroEditorial() {
   return (
     <section className="studio-cover">
       <div className="cover-inner">
+        <div className="cover-orbit" aria-hidden="true" />
         <h1>
           <span>Felipe</span>Srutkoske
         </h1>
@@ -41,14 +42,36 @@ export default function HeroEditorial() {
             </p>
             <p>Campo Mourão, Paraná</p>
           </div>
-          <nav aria-label={en ? "Selected projects" : "Projetos selecionados"}>
-            {["Ygg", "Brokkr", "TrackIt"].map((name) => (
-              <a key={name} href={"#" + name.toLowerCase()}>
-                {name}
-                <ArrowDownRight size={16} />
-              </a>
-            ))}
+          <nav aria-label={en ? "Explore my work" : "Conheça meu trabalho"}>
+            <a className="cover-action" href="#works">
+              {en ? "View projects" : "Ver projetos"} <ArrowDownRight />
+            </a>
+            <a href="#production">
+              {en ? "My work at Skypass" : "Minha experiência na Skypass"}{" "}
+              <ArrowDownRight size={18} />
+            </a>
           </nav>
+        </div>
+        <div className="cover-index">
+          {[
+            ["Ygg", en ? "Git in the terminal" : "Git no terminal"],
+            [
+              "Brokkr",
+              en ? "Résumés for tech jobs" : "Currículos para vagas de tech",
+            ],
+            [
+              "TrackIt",
+              en
+                ? "Dispatch and delivery tracking"
+                : "Despacho e rastreio de entregas",
+            ],
+          ].map(([title, description]) => (
+            <a key={title} href={"#" + title.toLowerCase()}>
+              <strong>{title}</strong>
+              <span>{description}</span>
+              <ArrowDownRight size={18} />
+            </a>
+          ))}
         </div>
       </div>
     </section>

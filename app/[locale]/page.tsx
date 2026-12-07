@@ -1,12 +1,12 @@
-import Image from "next/image";
+import ProjectCapture from "@/components/project-capture";
+import ProductionExperience from "@/components/sections/production-experience";
 import { setRequestLocale } from "next-intl/server";
-import { ArrowUpRight, GitBranch, MapPin, CornerDownRight } from "lucide-react";
+import { ArrowUpRight, GitBranch } from "lucide-react";
 import { routing } from "@/i18n";
 import { Link } from "@/navigation";
 import EditorialNav from "@/components/editorial-nav";
 import HeroEditorial from "@/components/sections/hero-editorial";
 import AboutContact from "@/components/sections/about-contact";
-import YggPreview from "@/components/ygg-preview";
 import CopyCommand from "@/components/copy-command";
 import { getProjectBySlug } from "@/data/projects";
 
@@ -29,6 +29,9 @@ export default async function Home({
       <main>
         <HeroEditorial />
         <div id="works" className="collection">
+          <h2 className="collection-heading">
+            {en ? "Selected projects" : "Projetos selecionados"}
+          </h2>
           <article className="project-spread" id="ygg">
             <div className="project-copy">
               <p className="medium">
@@ -49,14 +52,23 @@ export default async function Home({
                 </a>
               </div>
             </div>
-            <div className="terminal-mount">
-              <YggPreview en={en} />
+            <ProjectCapture
+              title="Ygg"
+              caption="demo / config.go"
+              src="/ygg-conflict.webp"
+              alt={
+                en
+                  ? "Two versions of config.go in Ygg"
+                  : "Duas versões de config.go no Ygg"
+              }
+              en={en}
+            >
               <CopyCommand
                 command={ygg.installCommand!}
                 copyLabel={en ? "Copy" : "Copiar"}
                 copiedLabel={en ? "Copied" : "Copiado"}
               />
-            </div>
+            </ProjectCapture>
           </article>
           <article className="project-spread brokkr" id="brokkr">
             <div className="project-copy">
@@ -70,33 +82,23 @@ export default async function Home({
                   : "Cole uma vaga e compare com a sua experiência. O Brokkr aponta o que ficou de fora para você revisar antes de baixar o currículo."}
               </p>
             </div>
-            <figure className="brokkr-paper">
-              <figcaption>
-                Brokkr{" "}
-                <span>{en ? "Sample review" : "Exemplo de revisão"}</span>
-              </figcaption>
-              <dl>
-                <dt>{en ? "Opening" : "Vaga"}</dt>
-                <dd>Backend · Go + PostgreSQL</dd>
-                <dt>
-                  {en ? "Candidate’s experience" : "Experiência da candidata"}
-                </dt>
-                <dd>
-                  {en
-                    ? "Built a Git tool in Go."
-                    : "Criei uma ferramenta de Git em Go."}
-                </dd>
-                <dt>
-                  {en ? "Check before exporting" : "Revisar antes de exportar"}
-                </dt>
-                <dd>
-                  <mark>PostgreSQL</mark>{" "}
-                  {en
-                    ? "is missing from this profile."
-                    : "não aparece neste perfil."}
-                </dd>
-              </dl>
-            </figure>
+            <ProjectCapture
+              title="Brokkr"
+              caption={en ? "Product preview" : "Prévia comercial"}
+              src="/brokkr-preview.webp"
+              alt={
+                en
+                  ? "Brokkr’s product landing page"
+                  : "Página de apresentação do Brokkr"
+              }
+              en={en}
+            >
+              <p>
+                {en
+                  ? "Independent SaaS · Private source"
+                  : "SaaS independente · Código privado"}
+              </p>
+            </ProjectCapture>
           </article>
           <article className="project-spread" id="trackit">
             <div className="project-copy">
@@ -116,49 +118,23 @@ export default async function Home({
                 </Link>
               </div>
             </div>
-            <figure className="route-sheet">
-              <figcaption>
-                <MapPin />
-                {en
-                  ? "Delivery #42 · sample data"
-                  : "Entrega #42 · dados de exemplo"}
-              </figcaption>
-              <Image
-                src="/trackit-dispatch.webp"
-                width={425}
-                height={325}
-                alt={
-                  en
-                    ? "TrackIt dispatch screen showing delivery 42 waiting for a driver."
-                    : "Painel do TrackIt com a entrega 42 aguardando um motorista."
-                }
-              />
-              <ol>
-                <li>
-                  <small>
-                    {en
-                      ? "Driver’s app · route diagram"
-                      : "App do motorista · diagrama da rota"}
-                  </small>
-                  <strong>Rua das Flores, 120</strong>
-                </li>
-              </ol>
-            </figure>
+            <ProjectCapture
+              title="TrackIt"
+              caption={en ? "Dispatch dashboard" : "Painel de despacho"}
+              src="/trackit-dispatch.webp"
+              alt={
+                en
+                  ? "Delivery 42 waiting for a driver, sample data"
+                  : "Entrega 42 aguardando motorista, dados de exemplo"
+              }
+              en={en}
+            >
+              <a href={getProjectBySlug("trackit")!.links.repo}>
+                {en ? "View source on GitHub" : "Ver código no GitHub"}{" "}
+                <ArrowUpRight size={16} />
+              </a>
+            </ProjectCapture>
           </article>
-          <section id="production" className="experience-note">
-            <CornerDownRight aria-hidden />
-            <div>
-              <h2>Skypass System</h2>
-              <p>
-                {en
-                  ? "The team used to check billing alerts and resend them client by client. I wrote the Node.js service that sends the right email to each recipient automatically."
-                  : "A equipe conferia os alertas de faturamento e reenviava os e-mails cliente por cliente. Escrevi o serviço em Node.js que passou a fazer esses envios automaticamente."}
-              </p>
-              <small>
-                {en ? "Systems analyst" : "Analista de sistemas"} · 2025–2026
-              </small>
-            </div>
-          </section>
           <aside className="other-work">
             <Link href="/projects/vehigo">
               VehiGo <span>Redis / Nginx</span>
@@ -170,6 +146,7 @@ export default async function Home({
             </Link>
           </aside>
         </div>
+        <ProductionExperience locale={locale} />
       </main>
       <AboutContact />
     </>

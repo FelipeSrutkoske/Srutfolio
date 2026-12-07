@@ -11,6 +11,7 @@ import { Link } from "@/navigation";
 import EditorialNav from "@/components/editorial-nav";
 import ProjectVisual from "@/components/project-visual";
 import ArchitectureDiagram from "@/components/architecture-diagram";
+import YggPreview from "@/components/ygg-preview";
 import CopyCommand from "@/components/copy-command";
 import AboutContact from "@/components/sections/about-contact";
 
@@ -132,13 +133,13 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         {/* Blueprint + Problem Context */}
         <section className="mt-12 grid items-start gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <ProjectVisual
+            {project.id === "ygg" ? <YggPreview en={locale === "en"}/> : <ProjectVisual
               projectId={project.id}
               media={project.media}
               locale={locale}
               architectureLabel={tw("tabArchitecture")}
               productLabel={tw("tabProduct")}
-            />
+            />}
           </div>
 
           <div className="space-y-6 lg:col-span-5">
