@@ -909,3 +909,60 @@ html {
     position: static;
   }
 }
+
+.terminal-mount > .terminal-views {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.capture-button > img {
+  width: auto;
+  max-width: 100%;
+}
+
+.trackit-phones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 3vw, 44px);
+  padding: 22px clamp(4px, 1.75vw, 24px);
+  align-items: start;
+  background: radial-gradient(ellipse at 52% 47%, #dceae2, transparent 70%);
+}
+
+.trackit-phones figure {
+  width: min(100%, 250px);
+  justify-self: end;
+}
+
+.trackit-phones figure + figure {
+  justify-self: start;
+  margin-top: clamp(24px, 4.5vw, 70px);
+}
+
+.trackit-phones a {
+  position: relative;
+  display: block;
+  cursor: zoom-in;
+}
+
+.trackit-phones a::before {
+  content: "";
+  position: absolute;
+  inset: 1.5% 2.9%;
+  border-radius: 17% / 8%;
+  background: #121413;
+}
+
+.trackit-phones img {
+  display: block;
+  width: 100%;
+  height: auto;
+  clip-path: inset(2.7% 3.9% 2.7% 3.7% round 16% / 7.6%);
+}
+
+.trackit-phones figcaption {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #3a5248;
+}

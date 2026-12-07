@@ -1,3 +1,4 @@
+import TrackItScreens from "@/components/trackit-screens";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
@@ -135,7 +136,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           <div className="lg:col-span-7">
             {project.id === "ygg" ? <YggPreview en={locale === "en"}/> : <ProjectVisual
               projectId={project.id}
-              media={project.media}
+              media={project.id === "trackit" ? undefined : project.media}
               locale={locale}
               architectureLabel={tw("tabArchitecture")}
               productLabel={tw("tabProduct")}
@@ -186,7 +187,10 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         </section>
 
         {/* Optional Product Media Gallery (enabled when media has 2+ items) */}
-        {project.media && project.media.length > 1 && (
+        {project.id === "trackit" && project.media && (
+          <TrackItScreens locale={locale} media={project.media} />
+        )}
+        {project.id !== "trackit" && project.media && project.media.length > 1 && (
           <section className="mt-16">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-mustard-deep">
               {t("productMediaTitle")}

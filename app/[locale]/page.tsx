@@ -1,3 +1,4 @@
+import TrackItScreens from "@/components/trackit-screens";
 import ProjectCapture from "@/components/project-capture";
 import ProductionExperience from "@/components/sections/production-experience";
 import { setRequestLocale } from "next-intl/server";
@@ -23,6 +24,7 @@ export default async function Home({
   setRequestLocale(locale);
   const en = locale === "en";
   const ygg = getProjectBySlug("ygg")!;
+  const trackit = getProjectBySlug("trackit")!;
   return (
     <>
       <EditorialNav />
@@ -54,13 +56,17 @@ export default async function Home({
             </div>
             <ProjectCapture
               title="Ygg"
-              caption="demo / config.go"
-              src="/ygg-conflict.webp"
-              alt={
-                en
-                  ? "Two versions of config.go in Ygg"
-                  : "Duas versões de config.go no Ygg"
-              }
+              captures={[
+                {
+                  caption: "Diff / Go",
+                  src: "/projects/ygg-diff.webp",
+                  width: 1284,
+                  height: 836,
+                  alt: en
+                    ? "Ygg shows changed files alongside a Go diff"
+                    : "Ygg mostra a lista de arquivos alterados ao lado de um diff em Go",
+                },
+              ]}
               en={en}
             >
               <CopyCommand
@@ -84,13 +90,17 @@ export default async function Home({
             </div>
             <ProjectCapture
               title="Brokkr"
-              caption={en ? "Product preview" : "Prévia comercial"}
-              src="/brokkr-preview.webp"
-              alt={
-                en
-                  ? "Brokkr’s product landing page"
-                  : "Página de apresentação do Brokkr"
-              }
+              captures={[
+                {
+                  caption: en ? "Product preview" : "Prévia comercial",
+                  src: "/brokkr-preview.webp",
+                  width: 1152,
+                  height: 760,
+                  alt: en
+                    ? "Brokkr’s product landing page"
+                    : "Página de apresentação do Brokkr",
+                },
+              ]}
               en={en}
             >
               <p>
@@ -116,24 +126,12 @@ export default async function Home({
                   {en ? "Explore TrackIt" : "Conhecer o TrackIt"}{" "}
                   <ArrowUpRight />
                 </Link>
+                <a href={trackit.links.repo}>
+                  GitHub <ArrowUpRight />
+                </a>
               </div>
             </div>
-            <ProjectCapture
-              title="TrackIt"
-              caption={en ? "Dispatch dashboard" : "Painel de despacho"}
-              src="/trackit-dispatch.webp"
-              alt={
-                en
-                  ? "Delivery 42 waiting for a driver, sample data"
-                  : "Entrega 42 aguardando motorista, dados de exemplo"
-              }
-              en={en}
-            >
-              <a href={getProjectBySlug("trackit")!.links.repo}>
-                {en ? "View source on GitHub" : "Ver código no GitHub"}{" "}
-                <ArrowUpRight size={16} />
-              </a>
-            </ProjectCapture>
+            <TrackItScreens locale={locale} media={trackit.media ?? []} />
           </article>
           <aside className="other-work">
             <Link href="/projects/vehigo">

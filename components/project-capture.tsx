@@ -1,34 +1,59 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Expand, X } from "lucide-react";
 
-interface CaptureProps {
-  title: string;
+interface Capture {
   caption: string;
   src: string;
   alt: string;
+  width: number;
+  height: number;
+}
+
+interface CaptureProps {
+  title: string;
+  captures: [Capture, ...Capture[]];
   en: boolean;
   children: ReactNode;
 }
 
 export default function ProjectCapture({
   title,
-  caption,
-  src,
-  alt,
+  captures,
   en,
   children,
 }: CaptureProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState(0);
+  const { caption, src, alt, width, height } = captures[selected];
   return (
     <figure className="terminal-mount">
       <figcaption className="term-head">
         <strong>{title}</strong>
         <code>{caption}</code>
       </figcaption>
+      {captures.length > 1 && (
+        <div
+          className="terminal-views"
+          role="group"
+          aria-label={en ? "Project screenshots" : "Telas do projeto"}
+        >
+          {captures.map((capture, index) => (
+            <button
+              key={capture.src}
+              type="button"
+              aria-pressed={index === selected}
+              onClick={() => setSelected(index)}
+            >
+              {capture.caption}
+            </button>
+          ))}
+        </div>
+      )}
       <button
+        type="button"
         className="capture-button"
         aria-label={(en ? "Enlarge " : "Ampliar ") + title}
         onClick={() => dialog.current?.showModal()}
@@ -36,8 +61,8 @@ export default function ProjectCapture({
         <Image
           src={src}
           alt={alt}
-          width={1100}
-          height={700}
+          width={width}
+          height={height}
           sizes="(max-width: 720px) 90vw, 45vw"
         />
         <span>
@@ -63,7 +88,13 @@ export default function ProjectCapture({
               <X />
             </button>
           </header>
-          <Image src={src} alt={alt} width={1400} height={900} sizes="95vw" />
+          <Image
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            sizes="95vw"
+          />
         </div>
       </dialog>
     </figure>

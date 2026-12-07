@@ -24,7 +24,7 @@ export default function ProductionExperience({ locale }: { locale: string }) {
         <p className="skypass-lead">
           {en
             ? "I worked on an ERP used by several companies. Some days I was building a service order screen. On others I was investigating why a client’s database or Linux server was behaving unexpectedly."
-            : "Trabalhei no ERP que atendia várias empresas. Em alguns dias eu estava criando a tela de ordens de serviço. Em outros, investigando o que tinha acontecido no banco de um cliente ou em um servidor Linux."}
+            : "Na Skypass, tive uma atuação generalista dentro do desenvolvimento e da manutenção de um ERP. Trabalhei em diferentes frentes, desde a criação de funcionalidades até a investigação de problemas em bancos de dados, APIs e servidores Linux."}
         </p>
         {experience.stories.map((story) => (
           <article key={story.id}>

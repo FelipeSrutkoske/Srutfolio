@@ -361,7 +361,24 @@ export const projects: Project[] = [
           "Normalized relational database preserving historical integrity across drivers, shipments, and deliveries.",
       },
     ],
-    media: [{ type: "image", src: "/trackit-dispatch.webp", alt: "Painel de entregas com dados de exemplo", altEn: "Dispatch dashboard with sample data" }],
+    media: [
+      {
+        type: "image",
+        src: "/projects/trackit-deliveries.webp",
+        alt: "App do motorista com duas entregas fictícias na fila",
+        altEn: "Driver app with two sample deliveries in the queue",
+        caption: "Fila do motorista",
+        captionEn: "Driver’s queue",
+      },
+      {
+        type: "image",
+        src: "/projects/trackit-details.webp",
+        alt: "Destino e carga da entrega 42 no app do motorista",
+        altEn: "Delivery 42 destination and cargo in the driver app",
+        caption: "Detalhes da entrega",
+        captionEn: "Delivery details",
+      },
+    ],
     links: {
       repo: "https://github.com/FelipeSrutkoske/TCC_TrackIt",
     },

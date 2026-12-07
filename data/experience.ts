@@ -116,24 +116,24 @@ export const productionExperience: ProductionExperienceData = {
     },
     {
       id: "linux-security",
-      tag: "Incidente em Produção · Segurança",
-      tagEn: "Production Incident · Security",
-      title: "Diagnóstico e mitigação de comprometimento Linux",
-      titleEn: "Linux server compromise investigation & mitigation",
-      outcomeHighlight: "Acesso indevido contido",
-      outcomeHighlightEn: "Unauthorized access contained",
+      tag: "Incidente em produção",
+      tagEn: "Production incident",
+      title: "Investigação de incidente em servidor Linux",
+      titleEn: "Linux server incident investigation",
+      outcomeHighlight: "Apoio à contenção",
+      outcomeHighlightEn: "Supported incident containment",
       context:
-        "Comportamento anômalo identificado em servidor Linux de produção exigindo investigação imediata de processos e acessos.",
+        "Um servidor Linux apresentou comportamento anômalo em produção.",
       contextEn:
-        "Anomalous behavior surfaced on a production Linux host, requiring immediate process and access inspection.",
+        "A production Linux server showed unusual behavior.",
       execution:
-        "Inspeção direta no ambiente Linux identificando acesso por shell remoto não autorizado associado à execução de mineração de criptomoedas.",
+        "Investiguei processos e acessos no servidor e documentei os achados para a equipe.",
       executionEn:
-        "Investigated the Linux host directly, identifying an unauthorized remote shell paired with cryptocurrency mining activity.",
+        "I investigated processes and access on the server and documented my findings for the team.",
       outcome:
-        "Achados técnicos documentados e aplicados junto à equipe para contenção e mitigação do incidente.",
+        "A equipe usou os achados para conter o incidente.",
       outcomeEn:
-        "Delivered actionable findings to contain the unauthorized access and support full incident mitigation.",
+        "The team used the findings to contain the incident.",
       stack: ["Linux", "SSH", "Segurança", "Troubleshooting"],
     },
   ],
