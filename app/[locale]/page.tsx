@@ -92,13 +92,13 @@ export default async function Home({
               title="Brokkr"
               captures={[
                 {
-                  caption: en ? "Product preview" : "Prévia comercial",
-                  src: "/brokkr-preview.webp",
-                  width: 1152,
-                  height: 760,
+                  caption: en ? "Sample ATS analysis" : "Exemplo de análise ATS",
+                  src: "/brokkr-ats.webp",
+                  width: 3078,
+                  height: 2064,
                   alt: en
-                    ? "Brokkr’s product landing page"
-                    : "Página de apresentação do Brokkr",
+                    ? "Brokkr’s demo compares a résumé with a job’s requirements and highlights a gap in OpenTelemetry."
+                    : "A demonstração do Brokkr compara um currículo com os requisitos da vaga e aponta uma lacuna em OpenTelemetry.",
                 },
               ]}
               en={en}
