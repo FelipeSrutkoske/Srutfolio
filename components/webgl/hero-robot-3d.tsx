@@ -6,8 +6,18 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const SPEECH_LINES = {
-  pt: ["Oi, eu sou o Mr. Bot!", "O Ygg roda no seu terminal.", "O TrackIt foi o TCC do Felipe.", "Tenta mover o mouse. Tô de olho."],
-  en: ["Hi, I’m Mr. Bot!", "Ygg runs in your terminal.", "TrackIt was Felipe’s capstone.", "Move your mouse. I’m watching."],
+  pt: [
+    "Oi, eu sou o Mr. Bot!",
+    "O Ygg roda no seu terminal.",
+    "O TrackIt foi o TCC do Felipe.",
+    "Tenta mover o mouse. Tô de olho.",
+  ],
+  en: [
+    "Hi, I’m Mr. Bot!",
+    "Ygg runs in your terminal.",
+    "TrackIt was Felipe’s capstone.",
+    "Move your mouse. I’m watching.",
+  ],
 };
 
 /* ------------------------------------------------------------------ */
@@ -60,6 +70,8 @@ const faceFragmentShader = /* glsl */ `
   uniform float uBlink;
   uniform float uHappy;
   uniform float uSpeaking;
+  uniform float uStudio;
+  uniform float uProject;
 
   varying vec3 vObj;
   varying vec3 vNormalV;
@@ -86,10 +98,30 @@ const faceFragmentShader = /* glsl */ `
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
   }
 
+  // A lid runs between fixed corners. Its signed height can pass smoothly
+  // through zero (a straight line) as the lower lid curls into a smile.
+  float lidDistance(vec2 p, float span, float height) {
+    p.x = abs(p.x);
+    if (abs(height) < .001) return length(vec2(max(0., p.x-span),p.y));
+    p.y *= sign(height);
+    float h = abs(height);
+    float radius = (span*span + h*h)/(2.*h);
+    float offset = radius-h;
+    if (p.x*offset > span*(p.y+offset)) return length(p-vec2(span,0.));
+    return abs(length(p+vec2(0.,offset))-radius);
+  }
+
   float sdEye(vec2 p) {
     p.x *= 1.06;
     float r = 0.15;
     float t = 0.026;
+    if (uStudio > .5) {
+      float open = 1.-uBlink;
+      p.y += .045*uHappy;
+      float upper = lidDistance(p,r,r*open);
+      float lower = lidDistance(p,r,r*open*(2.*uHappy-1.));
+      return min(upper,lower)-t;
+    }
     float dOpen = sdRing(p, r, t);
     float dClosed = sdBox(p, vec2(r * 0.95, 0.0), t * 0.9);
     float d = mix(dOpen, dClosed, uBlink);
@@ -122,6 +154,10 @@ const faceFragmentShader = /* glsl */ `
     // Luminous core + soft milky haze toward the silhouette (inner glass scattering)
     col = mix(col, col * 1.08 + 0.07, pow(facing, 2.5) * 0.6);
     col = mix(col, vec3(1.0, 0.95, 0.96), pow(1.0 - facing, 2.4) * 0.5);
+    vec3 displayColor = mix(vec3(.02,.74,.67),vec3(.24,.12,.78),smoothstep(.05,.53,h));
+    displayColor = mix(displayColor,vec3(.98,.21,.46),smoothstep(.43,.85,h));
+    displayColor += vec3(.4,.24,.02)*smoothstep(.79,1.,h);
+    col = mix(col, displayColor * (.64 + .36*facing), uStudio);
 
     // 2. Face coordinates on the front of the orb
     vec2 f = vec2(atan(p.x, p.z), asin(clamp(p.y, -1.0, 1.0)));
@@ -131,6 +167,15 @@ const faceFragmentShader = /* glsl */ `
     vec2 pL = f - (vec2(-0.32, 0.02) + gaze);
     vec2 pR = f - (vec2(0.32, 0.02) + gaze);
     float dEyes = min(sdEye(pL), sdEye(pR));
+    if (uProject == 1.) {
+      dEyes = min(max(abs(pL.x + abs(pL.y) - .08) - .04, abs(pL.y) - .16),
+                  sdBox(pR + vec2(0.,.13), vec2(.15,.03), .02));
+    } else if (uProject == 2.) {
+      dEyes = min(sdArcUp(pL,.15,.03), sdArcUp(pR,.15,.03));
+    } else if (uProject == 3.) {
+      dEyes = min(sdRing(pL,.17,.03),sdRing(pR,.17,.03));
+      dEyes = min(dEyes,min(length(pL),length(pR))-.045);
+    }
     float aaE = max(fwidth(dEyes), 0.002);
     float eyeMask = (1.0 - smoothstep(-aaE, aaE, dEyes)) * front;
     float eyeGlow = exp(-max(dEyes, 0.0) * 34.0) * front;
@@ -145,8 +190,14 @@ const faceFragmentShader = /* glsl */ `
       dMouth = min(dMouth, sdBox(pm - vec2(fi * 0.085, 0.0), vec2(0.024, barH), 0.024));
     }
     float dSmile = sdArcDown(pm - vec2(0.0, 0.05), 0.085, 0.02);
+    if (uStudio > 0.) {
+      float width = .105 + .052*uHappy;
+      float x = clamp(pm.x, -width, width);
+      float y = (.04 + .05*uHappy) * (x*x/(width*width) - .5);
+      dSmile = length(pm - vec2(x,y)) - .023;
+    }
     float speakW = smoothstep(0.05, 0.6, uSpeaking);
-    float smileW = uHappy * (1.0 - speakW);
+    float smileW = max(uHappy,uStudio) * (1.0 - speakW);
     float aaM = 0.006;
     float mouthMask = max(
       (1.0 - smoothstep(-aaM, aaM, dMouth)) * speakW,
@@ -177,6 +228,7 @@ const rimVertexShader = /* glsl */ `
 
 const rimFragmentShader = /* glsl */ `
   uniform float uStrength;
+  uniform float uStudio;
   varying vec3 vNormalV;
   varying vec3 vViewPos;
   void main() {
@@ -188,6 +240,16 @@ const rimFragmentShader = /* glsl */ `
     float streak = smoothstep(0.78, 0.96, dot(n, normalize(vec3(-0.45, 0.62, 0.64))));
     a += streak * 0.32;
     gl_FragColor = vec4(vec3(1.0), clamp(a * uStrength, 0.0, 1.0));
+    if (uStudio > 0.) {
+      // Softbox reflected in the dome, with a cool, denser edge at grazing angles.
+      float arc = smoothstep(.969,.998,dot(n,normalize(vec3(-.46,.71,.52))));
+      float strip = smoothstep(.985,1.,dot(n,normalize(vec3(.87,.14,.47))));
+      float reflection = arc * .76 + strip * .58 + streak * .18;
+      float rim = smoothstep(.25,.85,edge);
+      vec3 tint = mix(vec3(.98,.99,1.),vec3(.32,.38,.58),rim);
+      gl_FragColor = vec4(mix(tint,vec3(1.),reflection),
+        clamp(reflection + .54*rim + .22*smoothstep(.76,.98,edge),0.,1.));
+    }
   }
 `;
 
@@ -287,9 +349,7 @@ function createBodyTextures(): {
       const stretch = Math.min(1 / Math.max(Math.cos(lat), 0.02), 60);
       const pick = rand();
       const color =
-        pick > 0.985
-          ? speckleColors[5]
-          : speckleColors[Math.floor(rand() * 5)];
+        pick > 0.985 ? speckleColors[5] : speckleColors[Math.floor(rand() * 5)];
       const rot = rand() * Math.PI;
       const aspect = 0.7 + rand() * 0.6;
 
@@ -346,7 +406,7 @@ function createSphereCapRingGeometry(
   innerAngle: number,
   outerAngle: number,
   peakLift: number,
-  baseLift = 0.002
+  baseLift = 0.002,
 ): THREE.BufferGeometry {
   const rSegs = 10;
   const aSegs = 48;
@@ -365,7 +425,11 @@ function createSphereCapRingGeometry(
     const cosT = Math.cos(theta);
     for (let j = 0; j <= aSegs; j++) {
       const phi = (j / aSegs) * Math.PI * 2;
-      positions.push(r * sinT * Math.cos(phi), r * sinT * Math.sin(phi), r * cosT);
+      positions.push(
+        r * sinT * Math.cos(phi),
+        r * sinT * Math.sin(phi),
+        r * cosT,
+      );
     }
   }
 
@@ -420,7 +484,11 @@ const smoothstep = (a: number, b: number, x: number) => {
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-export default function HeroRobot3D() {
+export default function HeroRobot3D({
+  original = false,
+}: {
+  original?: boolean;
+}) {
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLButtonElement>(null);
@@ -454,7 +522,7 @@ export default function HeroRobot3D() {
     if (!container) return;
 
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     let renderer: THREE.WebGLRenderer;
@@ -468,7 +536,10 @@ export default function HeroRobot3D() {
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(
+      window.devicePixelRatio || 1,
+      !original && container.clientWidth < 450 ? 1.5 : 2,
+    );
     const initW = Math.max(container.clientWidth, 1);
     const initH = Math.max(container.clientHeight, 1);
     renderer.setPixelRatio(dpr);
@@ -486,13 +557,19 @@ export default function HeroRobot3D() {
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTexture = pmremGenerator.fromScene(
       new RoomEnvironment(),
-      0.035
+      0.035,
     ).texture;
     scene.environment = envTexture;
 
     const camera = new THREE.PerspectiveCamera(33, initW / initH, 0.1, 100);
     camera.position.set(0, 0.24, 6.95);
     camera.lookAt(0, 0.02, 0);
+    if (!original) {
+      camera.position.z = 6.45;
+      camera.lookAt(0, 0.095, 0);
+      scene.environmentIntensity = 0.38;
+      renderer.toneMappingExposure = 0.86;
+    }
 
     // Soft studio lighting (bright, low contrast like a product shot)
     const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.35);
@@ -529,7 +606,10 @@ export default function HeroRobot3D() {
     /* -------------------------- Materials -------------------------- */
 
     const { albedoMap, bumpMap } = createBodyTextures();
-    albedoMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    albedoMap.anisotropy = Math.min(
+      8,
+      renderer.capabilities.getMaxAnisotropy(),
+    );
     disposables.push(albedoMap, bumpMap);
 
     const bodyMat = new THREE.MeshPhysicalMaterial({
@@ -610,6 +690,8 @@ export default function HeroRobot3D() {
     });
 
     const faceUniforms = {
+      uStudio: { value: original ? 0 : 1 },
+      uProject: { value: 0 },
       uTime: { value: 0 },
       uGaze: { value: new THREE.Vector2(0, 0) },
       uBlink: { value: 0 },
@@ -625,7 +707,7 @@ export default function HeroRobot3D() {
     const rimMat = new THREE.ShaderMaterial({
       vertexShader: rimVertexShader,
       fragmentShader: rimFragmentShader,
-      uniforms: { uStrength: { value: 1.0 } },
+      uniforms: { uStrength: { value: 1.0 }, uStudio: faceUniforms.uStudio },
       transparent: true,
       depthWrite: false,
     });
@@ -650,7 +732,7 @@ export default function HeroRobot3D() {
       faceMat,
       rimMat,
       shadowTex,
-      shadowMat
+      shadowMat,
     );
 
     /* ----------------------------- Rig ----------------------------- */
@@ -693,9 +775,27 @@ export default function HeroRobot3D() {
 
     // Small flush details scattered (no belt / waist), readable in any orientation
     const capGeos = {
-      seamLarge: createSphereCapRingGeometry(BODY_RADIUS, 0.255, 0.263, 0.0, 0.0015),
-      seamSmall: createSphereCapRingGeometry(BODY_RADIUS, 0.14, 0.147, 0.0, 0.0015),
-      grilleHole: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.016, 0.0, 0.0012),
+      seamLarge: createSphereCapRingGeometry(
+        BODY_RADIUS,
+        0.255,
+        0.263,
+        0.0,
+        0.0015,
+      ),
+      seamSmall: createSphereCapRingGeometry(
+        BODY_RADIUS,
+        0.14,
+        0.147,
+        0.0,
+        0.0015,
+      ),
+      grilleHole: createSphereCapRingGeometry(
+        BODY_RADIUS,
+        0.0,
+        0.016,
+        0.0,
+        0.0012,
+      ),
       screw: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.017, 0.006),
       badgeRing: createSphereCapRingGeometry(BODY_RADIUS, 0.07, 0.105, 0.012),
       badgeBase: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.075, 0.004),
@@ -706,12 +806,12 @@ export default function HeroRobot3D() {
 
     const placeOnBall = (
       dir: THREE.Vector3,
-      build: (panel: THREE.Group) => void
+      build: (panel: THREE.Group) => void,
     ) => {
       const panel = new THREE.Group();
       panel.quaternion.setFromUnitVectors(
         new THREE.Vector3(0, 0, 1),
-        dir.clone().normalize()
+        dir.clone().normalize(),
       );
       build(panel);
       bodyRoll.add(panel);
@@ -722,7 +822,7 @@ export default function HeroRobot3D() {
       geo: THREE.BufferGeometry,
       mat: THREE.Material,
       ax: number,
-      ay: number
+      ay: number,
     ) => {
       const holder = new THREE.Group();
       holder.rotation.set(ax, ay, 0);
@@ -733,7 +833,10 @@ export default function HeroRobot3D() {
     };
 
     // Speaker grille panel
-    placeOnBall(new THREE.Vector3(0.25, 0.15, 1), (panel) => {
+    const speaker = new THREE.Group();
+    placeOnBall(new THREE.Vector3(0.25, 0.15, 1), (mount) => {
+      mount.add(speaker);
+      const panel = speaker;
       offsetCap(panel, capGeos.seamLarge, seamMat, 0, 0);
       const step = 0.055;
       for (let row = -2; row <= 2; row++) {
@@ -763,7 +866,9 @@ export default function HeroRobot3D() {
         [-s, s],
         [s, -s],
         [-s, -s],
-      ].forEach(([ax, ay]) => offsetCap(panel, capGeos.screw, greyMetalMat, ax, ay));
+      ].forEach(([ax, ay]) =>
+        offsetCap(panel, capGeos.screw, greyMetalMat, ax, ay),
+      );
     });
 
     // Charging port + 3 screws triangle
@@ -772,7 +877,13 @@ export default function HeroRobot3D() {
       offsetCap(panel, capGeos.port, graphiteMat, 0, 0);
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2 + 0.4;
-        offsetCap(panel, capGeos.screw, greyMetalMat, Math.sin(a) * 0.22, Math.cos(a) * 0.22);
+        offsetCap(
+          panel,
+          capGeos.screw,
+          greyMetalMat,
+          Math.sin(a) * 0.22,
+          Math.cos(a) * 0.22,
+        );
       }
     });
 
@@ -793,16 +904,21 @@ export default function HeroRobot3D() {
       NECK_HEIGHT,
       64,
       1,
-      true
+      true,
     );
-    const neckMesh = new THREE.Mesh(neckGeo, neckMat);
+    const neckMesh = new THREE.Mesh(neckGeo, original ? neckMat : graphiteMat);
     neckMesh.position.y = NECK_BOTTOM_Y + NECK_HEIGHT / 2;
     neckMesh.castShadow = true;
     neckMesh.receiveShadow = true;
     neckPivot.add(neckMesh);
 
     // Soft grey contact ring where the socket meets the ball (separates the parts visually)
-    const socketRingGeo = new THREE.TorusGeometry(NECK_BOTTOM_RADIUS - 0.005, 0.018, 16, 72);
+    const socketRingGeo = new THREE.TorusGeometry(
+      NECK_BOTTOM_RADIUS - 0.005,
+      0.018,
+      16,
+      72,
+    );
     const socketRing = new THREE.Mesh(socketRingGeo, greyMetalMat);
     socketRing.rotation.x = Math.PI / 2;
     socketRing.position.y = NECK_BOTTOM_Y + 0.012;
@@ -819,6 +935,62 @@ export default function HeroRobot3D() {
     neckPivot.add(neckBand);
     disposables.push(neckGeo, socketRingGeo, neckBandGeo);
 
+    const hinge = new THREE.Group();
+    const hingeHeight = 0.971;
+    hinge.position.y = hingeHeight;
+    neckPivot.add(hinge);
+    const chin = new THREE.Group();
+    chin.position.y = -1.03; // Blender chin origin relative to the actuator
+    chin.scale.z = 1 / HELMET_SCALE[0];
+    hinge.add(chin);
+
+    // Keep the procedural parts in place until the complete Blender kit is ready.
+    let disposed = false;
+    if (!original) {
+      bodyMat.bumpScale = 0.12;
+      bodyMat.roughness = 0.33;
+      glassMat.opacity = 0.08;
+      const grille = new THREE.Group();
+      grille.rotation.x = Math.PI / 2;
+      speaker.parent!.add(grille);
+      const parts = [
+        ["Shell", bodyRoll, bodyMat],
+        ["Socket", neckPivot, neckMat],
+        ["Actuator", neckPivot, graphiteMat],
+        ["Chin", chin, whiteGlossMat],
+        ["Grille", grille, graphiteMat],
+        ["Trim", grille, greyMetalMat],
+      ] as const;
+      void import("three/examples/jsm/loaders/GLTFLoader.js")
+        .then(({ GLTFLoader }) => new GLTFLoader().loadAsync("/mr-bot.glb"))
+        .then(({ scene: model }) => {
+          const meshes = parts.map(([name]) => model.getObjectByName(name));
+          model.traverse((node) => {
+            if (!(node instanceof THREE.Mesh)) return;
+            node.material.dispose();
+            if (disposed) node.geometry.dispose();
+            else disposables.push(node.geometry);
+          });
+          if (disposed || !meshes.every((mesh) => mesh instanceof THREE.Mesh))
+            return;
+          parts.forEach(([, parent, material], i) => {
+            const mesh = meshes[i] as THREE.Mesh;
+            mesh.material = material;
+            mesh.castShadow = mesh.receiveShadow = true;
+            parent.add(mesh);
+          });
+          bodyMesh.visible =
+            speaker.visible =
+            neckMesh.visible =
+            socketRing.visible =
+            neckBand.visible =
+              false;
+        })
+        .catch(() => {
+          /* The procedural rig also works offline. */
+        });
+    }
+
     // ---- Head ----
     // Ball-joint cap closing the top of the neck (visible only when the head tilts)
     const neckCapGeo = new THREE.SphereGeometry(
@@ -828,7 +1000,7 @@ export default function HeroRobot3D() {
       0,
       Math.PI * 2,
       0,
-      Math.PI / 2
+      Math.PI / 2,
     );
     const neckCap = new THREE.Mesh(neckCapGeo, neckMat);
     neckCap.scale.y = 0.32;
@@ -837,17 +1009,25 @@ export default function HeroRobot3D() {
     disposables.push(neckCapGeo);
 
     const headPivot = new THREE.Group();
-    headPivot.position.y = HEAD_BASE_Y;
+    // The chin and glass share a pivot above the narrow actuator.
+    headPivot.position.y = original ? HEAD_BASE_Y : 0.56;
     headPivot.rotation.order = "YXZ";
-    neckPivot.add(headPivot);
+    (original ? neckPivot : hinge).add(headPivot);
 
     const headCenter = new THREE.Group();
-    headCenter.position.y = -HELMET_CUT_Y;
+    headCenter.position.y = original ? -HELMET_CUT_Y : 0;
     headPivot.add(headCenter);
 
     const helmet = new THREE.Group();
     helmet.scale.set(...HELMET_SCALE);
-    headCenter.add(helmet);
+    if (original) headCenter.add(helmet);
+    else {
+      hinge.add(helmet);
+      helmet.position.y = headPivot.position.y;
+      neckCap.visible = neckBand.visible = socketRing.visible = false;
+      neckMesh.position.y = 0.94;
+      neckMesh.scale.set(0.73, 1.05, 0.73);
+    }
 
     const orbGeo = new THREE.SphereGeometry(ORB_RADIUS, 96, 64);
     const orbMesh = new THREE.Mesh(orbGeo, faceMat);
@@ -861,7 +1041,7 @@ export default function HeroRobot3D() {
       0,
       Math.PI * 2,
       0,
-      HELMET_THETA
+      original ? HELMET_THETA : Math.PI * 0.755,
     );
     const domeMesh = new THREE.Mesh(domeGeo, glassMat);
     domeMesh.renderOrder = 2;
@@ -888,6 +1068,7 @@ export default function HeroRobot3D() {
     plate.rotation.x = -Math.PI / 2;
     plate.position.y = Math.cos(HELMET_THETA) * HELMET_RADIUS - 0.01;
     helmet.add(plate);
+    collar.visible = plate.visible = original;
     disposables.push(orbGeo, domeGeo, collarGeo, plateGeo);
 
     // Little side "ears"
@@ -915,7 +1096,7 @@ export default function HeroRobot3D() {
 
     /* ------------------------ Behaviour state ----------------------- */
 
-    type Mode = "speaking" | "anticipate" | "moving" | "celebrate";
+    type Mode = "speaking" | "anticipate" | "moving" | "celebrate" | "rest";
     type IdleAction = "none" | "curious" | "wiggle";
 
     let mode: Mode = "speaking";
@@ -969,10 +1150,16 @@ export default function HeroRobot3D() {
     const SPIN_DURATION = 0.95;
 
     // Idle repertoire
-    const idleCycle: IdleAction[] = ["curious", "wiggle", "none", "curious", "wiggle"];
+    const idleCycle: IdleAction[] = [
+      "curious",
+      "wiggle",
+      "none",
+      "curious",
+      "wiggle",
+    ];
     let idleIndex = 0;
     let idleAction: IdleAction = "none";
-    let idleDelay = 1.2;
+    let idleDelay = original ? 1.2 : 0.7;
     let idleT = 0;
     let idleSide = 1;
     const IDLE_DURATION: Record<IdleAction, number> = {
@@ -998,6 +1185,7 @@ export default function HeroRobot3D() {
       const vFov = (camera.fov * Math.PI) / 180;
       const visibleHeight = 2 * camera.position.z * Math.tan(vFov / 2);
       const visibleWidth = visibleHeight * camera.aspect;
+      if (!original) return clamp(visibleWidth * 0.5 - 1.14, 0.25, 0.64);
       return Math.max(0.25, Math.min(2.05, visibleWidth * 0.5 - 1.45));
     };
 
@@ -1007,7 +1195,7 @@ export default function HeroRobot3D() {
         normalizedWaypoints[waypointStep % normalizedWaypoints.length];
       waypointStep += 1;
       targetX = nx * maxX;
-      targetZ = nz;
+      targetZ = nz * (original ? 1 : 0.48);
     };
 
     const startIdle = (delay: number) => {
@@ -1042,11 +1230,23 @@ export default function HeroRobot3D() {
 
     const targetPointer = { x: 0, y: 0 };
     const currentPointer = { x: 0, y: 0 };
+    let pointerQuiet = Infinity;
+    let trackingMouse = false;
+    let greetAt = Infinity;
+    let nextGreeting = 0;
+    let grinDelay = 3.6;
+    let grinCooldown = 0;
+    let smileHold = 0;
+    let smileProgress = 0;
     let isVisible = true;
     const bubbleAnchorWorld = new THREE.Vector3();
     const rollAxis = new THREE.Vector3();
 
     const onWindowPointerMove = (e: PointerEvent) => {
+      if (!isVisible) return;
+      trackingMouse = e.pointerType === "mouse";
+      greetAt = Infinity;
+      pointerQuiet = 0;
       const rect = container.getBoundingClientRect();
       const cx = rect.left + rect.width * 0.5;
       const cy = rect.top + rect.height * 0.48;
@@ -1059,18 +1259,67 @@ export default function HeroRobot3D() {
     const onWindowLeave = () => {
       targetPointer.x = 0;
       targetPointer.y = 0;
+      faceUniforms.uProject.value = 0;
+      if (!original && trackingMouse && isVisible) {
+        const now = performance.now();
+        if (now >= nextGreeting) greetAt = now + 550;
+        pointerQuiet = 0;
+      }
+      trackingMouse = false;
     };
 
+    const events = new AbortController();
+    const { signal } = events;
     window.addEventListener("pointermove", onWindowPointerMove, {
       passive: true,
+      signal,
     });
-    document.addEventListener("mouseleave", onWindowLeave);
+    window.addEventListener(
+      "pointerout",
+      (event) => {
+        if (event.relatedTarget === null && event.pointerType === "mouse")
+          onWindowLeave();
+      },
+      { signal },
+    );
+    document.documentElement.addEventListener("mouseleave", onWindowLeave, {
+      signal,
+    });
+    window.addEventListener("blur", onWindowLeave, { signal });
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.hidden) onWindowLeave();
+      },
+      { signal },
+    );
+    const projectLinks = container
+      .closest(".cover-inner")
+      ?.querySelectorAll<HTMLElement>("[data-project]");
+    if (!original)
+      projectLinks?.forEach((link) => {
+        const update = () => {
+          const active =
+            Array.from(projectLinks).find((item) =>
+              item.matches(":focus-visible"),
+            ) ??
+            Array.from(projectLinks).find((item) => item.matches(":hover"));
+          faceUniforms.uProject.value =
+            ["Ygg", "Brokkr", "TrackIt"].indexOf(
+              active?.dataset.project ?? "",
+            ) + 1;
+        };
+        for (const name of ["pointerenter", "pointerleave", "focus", "blur"]) {
+          link.addEventListener(name, update, { signal: events.signal });
+        }
+      });
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const w = Math.max(entry.contentRect.width, 1);
         const h = Math.max(entry.contentRect.height, 1);
         camera.aspect = w / h;
+        if (!original) camera.position.z = Math.max(6.45, 4.8 / camera.aspect);
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
         const maxX = getMaxRoamX();
@@ -1083,8 +1332,12 @@ export default function HeroRobot3D() {
     const intersectionObserver = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
+        if (!isVisible) {
+          onWindowLeave();
+          greetAt = Infinity;
+        }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05 },
     );
     intersectionObserver.observe(container);
 
@@ -1096,7 +1349,7 @@ export default function HeroRobot3D() {
       const bubble = bubbleRef.current;
       if (!bubble) return;
       headPivot.getWorldPosition(bubbleAnchorWorld);
-      bubbleAnchorWorld.y += 1.28;
+      bubbleAnchorWorld.y += original ? 1.28 : 0.66;
       bubbleAnchorWorld.project(camera);
 
       const cw = container.clientWidth;
@@ -1114,11 +1367,26 @@ export default function HeroRobot3D() {
 
     /* ------------------------- Frame loop ------------------------- */
 
-    const renderFrame = (elapsed: number, rawDelta: number) => {
+    const advancePose = (elapsed: number, rawDelta: number) => {
       const dt = Math.max(rawDelta, 1e-4);
       faceUniforms.uTime.value = elapsed;
 
-      const smoothing = prefersReducedMotion ? 1 : 1 - Math.exp(-dt * 5.0);
+      if (greetAt !== Infinity && performance.now() >= greetAt) {
+        greetAt = Infinity;
+        nextGreeting = performance.now() + 12000;
+        setSpeechIndex(-1);
+        setIsSpeaking(true);
+        resetSpeakTimerRef.current?.();
+        startIdle(4);
+        happyImpulseRef.current = 1;
+      }
+
+      pointerQuiet += dt;
+      const attentive =
+        !original && (pointerQuiet < 1 || faceUniforms.uProject.value !== 0);
+      const smoothing = prefersReducedMotion
+        ? 1
+        : 1 - Math.exp(-dt * (original ? 5 : 12));
       currentPointer.x += (targetPointer.x - currentPointer.x) * smoothing;
       currentPointer.y += (targetPointer.y - currentPointer.y) * smoothing;
 
@@ -1133,12 +1401,18 @@ export default function HeroRobot3D() {
           const strength = hopImpulseRef.current;
           hopImpulseRef.current = 0;
           clicks += 1;
-          triggerHop(strength);
+          triggerHop(strength * (original ? 1 : 0.48));
           if (clicks % 3 === 0) startSpin();
         }
 
         /* ---- Mode machine ---- */
-        if (mode === "speaking") {
+        if (!original) {
+          grinDelay -= dt;
+          grinCooldown -= dt;
+          if (grinDelay <= 0) happyImpulseRef.current = 1;
+        }
+        if (mode === "rest" || mode === "speaking") {
+          // Keep the body moving even when the eyes are tracking the pointer.
           modeTimer -= dt;
 
           // Idle repertoire while chatting
@@ -1149,8 +1423,12 @@ export default function HeroRobot3D() {
               idleIndex += 1;
               idleT = 0;
               idleSide = idleIndex % 2 === 0 ? 1 : -1;
-              if (idleAction === "wiggle") happyImpulseRef.current = Math.max(happyImpulseRef.current, 0.9);
-              if (idleAction === "none") idleDelay = -2; // skip this round
+              if (idleAction === "wiggle")
+                happyImpulseRef.current = Math.max(
+                  happyImpulseRef.current,
+                  0.9,
+                );
+              if (idleAction === "none") idleDelay = original ? -2 : 0.85;
             }
           } else {
             idleT += dt;
@@ -1161,21 +1439,25 @@ export default function HeroRobot3D() {
               curiousEnv = env;
               curiousLook = Math.sin(p * Math.PI * 2) * idleSide;
             } else if (idleAction === "wiggle") {
-              danceX = Math.sin(p * Math.PI * 2 * 3) * 0.07 * env;
-              squashTarget += Math.abs(Math.sin(p * Math.PI * 6)) * 0.03 * env;
+              const sway = Math.sin(p * Math.PI * (original ? 6 : 4));
+              danceX = sway * (original ? 0.07 : 0.061) * env;
+              squashTarget += Math.abs(sway) * 0.03 * env;
             }
             if (p >= 1) {
               idleAction = "none";
-              idleDelay = -2;
+              idleDelay = original ? -2 : 1.35;
             }
           }
 
-          if (modeTimer <= 0) {
-            mode = "anticipate";
-            modeTimer = 0.45;
-            setIsSpeaking(false);
+          if (mode === "rest" && modeTimer <= 0 && idleAction === "none") {
             pickNextWaypoint();
-            idleAction = "none";
+            mode = "moving";
+          } else if (mode === "speaking" && modeTimer <= 0) {
+            mode = original ? "anticipate" : "rest";
+            modeTimer = original ? 0.45 : 1.2;
+            setIsSpeaking(false);
+            if (original) pickNextWaypoint();
+            startIdle(1.5);
           }
         } else if (mode === "anticipate") {
           modeTimer -= dt;
@@ -1200,7 +1482,10 @@ export default function HeroRobot3D() {
         const dz = targetZ - posZ;
         const dist = Math.hypot(dx, dz);
         if (mode === "moving" && dist > 1e-4) {
-          const desiredSpeed = Math.min(1.75, dist * 2.3);
+          const desiredSpeed = Math.min(
+            original ? 1.75 : 0.78,
+            dist * (original ? 2.3 : 3.2),
+          );
           desX = (dx / dist) * desiredSpeed;
           desZ = (dz / dist) * desiredSpeed;
         }
@@ -1217,7 +1502,23 @@ export default function HeroRobot3D() {
         posX += velX * dt;
         posZ += velZ * dt;
 
-        if (mode === "moving" && dist < 0.03 && Math.hypot(velX, velZ) < 0.07) {
+        if (!original && mode === "moving" && dist < 0.03) {
+          mode = "rest";
+          arrivals += 1;
+          modeTimer = 3.2 + 0.4 * Math.sin(arrivals);
+          startIdle(0.8);
+          if (arrivals % 2 === 1) {
+            happyImpulseRef.current = 1;
+            triggerHop(attentive ? 0.18 : 0.42);
+          } else if (!attentive && arrivals % 4 === 0) {
+            startSpin();
+            startIdle(1.3);
+          }
+        } else if (
+          mode === "moving" &&
+          dist < 0.03 &&
+          Math.hypot(velX, velZ) < 0.07
+        ) {
           mode = "celebrate";
           arrivals += 1;
           happyImpulseRef.current = 1.0;
@@ -1274,9 +1575,10 @@ export default function HeroRobot3D() {
         }
 
         // Breathing & chatter bounce when parked
-        if (mode === "speaking" || mode === "celebrate") {
+        if (mode === "speaking" || mode === "celebrate" || mode === "rest") {
           squashTarget += Math.sin(elapsed * 2.2) * 0.01;
-          squashTarget += speakingBlend * Math.max(0, Math.sin(elapsed * 8.5)) * 0.008;
+          squashTarget +=
+            speakingBlend * Math.max(0, Math.sin(elapsed * 8.5)) * 0.008;
         }
       }
 
@@ -1305,7 +1607,16 @@ export default function HeroRobot3D() {
 
       /* ---- Neck pendulum (inertia: back on accel, forward on brake) ---- */
       const danceLean = -danceX * 2.2;
-      const leanTX = clamp(-accX * 0.068 + velX * 0.05 + danceLean, -0.32, 0.32);
+      const leanTX = clamp(
+        -accX * 0.068 +
+          velX * 0.05 +
+          danceLean +
+          (original
+            ? 0
+            : 0.055 * currentPointer.x + 0.065 * curiousEnv * idleSide),
+        -0.32,
+        0.32,
+      );
       const leanTZ = clamp(-accZ * 0.068 + velZ * 0.05, -0.25, 0.25);
       tiltVX += (72 * (leanTX - tiltX) - 6.2 * tiltVX) * dt;
       tiltVZ += (72 * (leanTZ - tiltZ) - 6.2 * tiltVZ) * dt;
@@ -1326,7 +1637,10 @@ export default function HeroRobot3D() {
       let pitchT = 0;
       let rollT = 0;
 
-      if (mode === "anticipate" || (mode === "moving" && speed > 0.05)) {
+      if (
+        original &&
+        (mode === "anticipate" || (mode === "moving" && speed > 0.05))
+      ) {
         const ddx = mode === "anticipate" ? targetX - posX : velX;
         const ddz = mode === "anticipate" ? targetZ - posZ : velZ;
         const dl = Math.hypot(ddx, ddz) || 1;
@@ -1336,8 +1650,10 @@ export default function HeroRobot3D() {
         gaze.x += (clamp((ddx / dl) * 0.1, -0.1, 0.1) - gaze.x) * smoothing;
         gaze.y += (0 - gaze.y) * smoothing;
       } else {
-        const pointerW = 1 - curiousEnv * 0.75;
-        yawT = currentPointer.x * 0.55 * pointerW + curiousLook * 0.6 * curiousEnv;
+        // A curious tilt can continue without stealing the gaze from the cursor.
+        const glance = attentive ? 0 : curiousEnv;
+        const pointerW = 1 - glance * 0.75;
+        yawT = currentPointer.x * 0.55 * pointerW + curiousLook * 0.6 * glance;
         pitchT =
           currentPointer.y * 0.24 * pointerW -
           curiousEnv * 0.06 +
@@ -1346,12 +1662,18 @@ export default function HeroRobot3D() {
           curiousEnv * 0.24 * idleSide +
           Math.sin(elapsed * 1.25) * 0.035 -
           currentPointer.x * 0.05;
-        const gx = currentPointer.x * 0.09 * pointerW + curiousLook * 0.07 * curiousEnv;
+        const gx =
+          currentPointer.x * 0.09 * pointerW + curiousLook * 0.07 * glance;
         const gy = -currentPointer.y * 0.06 * pointerW + curiousEnv * 0.03;
         gaze.x += (gx - gaze.x) * smoothing;
         gaze.y += (gy - gaze.y) * smoothing;
       }
 
+      if (faceUniforms.uProject.value) {
+        yawT = (faceUniforms.uProject.value - 2.8) * 0.22;
+        pitchT = 0.19;
+        rollT = -0.06;
+      }
       const lookS = prefersReducedMotion ? 1 : 1 - Math.exp(-dt * 7);
       headYaw += (yawT - headYaw) * lookS;
       headPitch += (pitchT - headPitch) * lookS;
@@ -1360,6 +1682,33 @@ export default function HeroRobot3D() {
       headPivot.rotation.y = headYaw + spinAngle;
       headPivot.rotation.x = headPitch + lagZ;
       headPivot.rotation.z = headRoll + lagX;
+      if (!original) {
+        // A wiggle or hop must not restart a smile halfway through its release.
+        if (happyImpulseRef.current >= 0.8 && grinCooldown <= 0) {
+          smileHold = 2.15;
+          grinCooldown = 5;
+          grinDelay = 7.5 + Math.sin(elapsed);
+          nextBlinkTime = Math.max(nextBlinkTime, elapsed + 3.9);
+        }
+        happyImpulseRef.current = 0;
+        smileHold = Math.max(0, smileHold - dt);
+        if (blinkProgress === 0) {
+          smileProgress = clamp(
+            smileProgress + (smileHold > 0 ? dt / 0.72 : -dt / 1.05),
+            0,
+            1,
+          );
+        }
+        const smile = smoothstep(0, 1, smileProgress);
+        faceUniforms.uHappy.value = smile;
+        // Small physical gestures, with most of the gaze travelling inside the visor.
+        hinge.position.y =
+          hingeHeight + 0.009 * Math.sin(elapsed * 2.4) + 0.008 * smile;
+        hinge.rotation.x = headPitch * 0.33;
+        hinge.rotation.z =
+          headRoll * 0.55 + 0.045 * smile * Math.sin(elapsed * 3);
+        orbMesh.quaternion.copy(headPivot.quaternion);
+      }
 
       /* ---- Shadow ---- */
       const lift = hopY;
@@ -1368,16 +1717,25 @@ export default function HeroRobot3D() {
       shadowMat.opacity = clamp(1 - lift * 0.7, 0.35, 1);
 
       /* ---- Face ---- */
-      happyImpulseRef.current *= Math.exp(-dt * 1.1);
-      const targetSpeak = mode === "speaking" || mode === "celebrate" ? 1.0 : 0.0;
-      speakingBlend += (targetSpeak - speakingBlend) * smoothing;
+      if (original) {
+        happyImpulseRef.current *= Math.exp(-dt * 1.1);
+        faceUniforms.uHappy.value = smoothstep(
+          0.12,
+          0.55,
+          happyImpulseRef.current,
+        );
+      }
+      const targetSpeak =
+        mode === "speaking" || mode === "celebrate" ? 1.0 : 0.0;
+      speakingBlend +=
+        (targetSpeak - speakingBlend) *
+        (original ? smoothing : 1 - Math.exp(-dt * 5));
 
       faceUniforms.uGaze.value.copy(gaze);
-      faceUniforms.uHappy.value = smoothstep(0.12, 0.55, happyImpulseRef.current);
       faceUniforms.uSpeaking.value = speakingBlend;
 
       if (!prefersReducedMotion) {
-        if (elapsed >= nextBlinkTime) {
+        if (elapsed >= nextBlinkTime && (original || smileProgress === 0)) {
           blinkProgress = 1;
           nextBlinkTime = elapsed + 2.6 + (Math.sin(elapsed * 7.3) + 1) * 1.2;
         }
@@ -1388,7 +1746,15 @@ export default function HeroRobot3D() {
           faceUniforms.uBlink.value = 0;
         }
       }
+    };
 
+    const renderFrame = (elapsed: number, delta: number) => {
+      // Keep gestures on tempo on slower GPUs without destabilizing the springs.
+      const steps = Math.max(1, Math.ceil(delta / 0.05));
+      const dt = delta / steps;
+      for (let i = steps - 1; i >= 0; i--) {
+        advancePose(elapsed - i * dt, dt);
+      }
       renderer.render(scene, camera);
       updateBubbleScreenPosition();
     };
@@ -1400,18 +1766,18 @@ export default function HeroRobot3D() {
         rafId = requestAnimationFrame(animate);
         timer.update(timestamp);
         if (!isVisible) return;
-        const delta = Math.min(timer.getDelta(), 0.05);
+        const delta = Math.min(timer.getDelta(), original ? 0.05 : 0.15);
         renderFrame(timer.getElapsed(), delta);
       };
       animate();
     }
 
     return () => {
+      disposed = true;
+      events.abort();
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      window.removeEventListener("pointermove", onWindowPointerMove);
-      document.removeEventListener("mouseleave", onWindowLeave);
       resetSpeakTimerRef.current = null;
       timer.dispose();
 
@@ -1423,7 +1789,7 @@ export default function HeroRobot3D() {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [webglAvailable]);
+  }, [webglAvailable, original]);
 
   if (!webglAvailable) {
     return null;
@@ -1442,7 +1808,13 @@ export default function HeroRobot3D() {
           isSpeaking ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <span>{lines[speechIndex]}</span>
+        <span>
+          {speechIndex === -1
+            ? locale === "en"
+              ? "Hey, still there?"
+              : "Ei, tá por aí?"
+            : lines[speechIndex]}
+        </span>
         <span
           aria-hidden="true"
           className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-ink bg-paper"

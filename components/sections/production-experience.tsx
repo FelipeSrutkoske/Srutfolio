@@ -1,4 +1,4 @@
-import { ArrowDownRight, Plus } from "lucide-react";
+import { ArrowDownRight } from "lucide-react";
 import {
   productionExperience as experience,
   education,
@@ -23,21 +23,17 @@ export default function ProductionExperience({ locale }: { locale: string }) {
       <div className="skypass-work">
         <p className="skypass-lead">
           {en
-            ? "I worked on an ERP used by several companies. Some days I was building a service order screen. On others I was investigating why a client’s database or Linux server was behaving unexpectedly."
-            : "Na Skypass, tive uma atuação generalista dentro do desenvolvimento e da manutenção de um ERP. Trabalhei em diferentes frentes, desde a criação de funcionalidades até a investigação de problemas em bancos de dados, APIs e servidores Linux."}
+            ? "I built and supported an ERP for several companies. I worked across PHP, Node.js and Angular, and was responsible for getting changes into production on Linux."
+            : "Desenvolvi e mantive um ERP usado por várias empresas. Trabalhava com PHP, Node.js e Angular e também cuidava da publicação das mudanças nos servidores Linux."}
         </p>
         {experience.stories.map((story) => (
           <article key={story.id}>
             <h3>{pick(locale, story.title, story.titleEn)}</h3>
+            <p>
+              {pick(locale, story.context, story.contextEn)}{" "}
+              {pick(locale, story.execution, story.executionEn)}
+            </p>
             <p>{pick(locale, story.outcome, story.outcomeEn)}</p>
-            <details>
-              <summary>
-                {en ? "What I worked on" : "Minha participação"}{" "}
-                <Plus size={16} />
-              </summary>
-              <p>{pick(locale, story.execution, story.executionEn)}</p>
-              <small>{story.stack.join(" / ")}</small>
-            </details>
           </article>
         ))}
         <aside>

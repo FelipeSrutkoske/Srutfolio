@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { getLocale } from "next-intl/server";
 import { profile } from "@/data/profile";
 import { ArrowUpRight } from "lucide-react";
@@ -6,20 +5,12 @@ import { ArrowUpRight } from "lucide-react";
 export default async function AboutContact() {
   const en = (await getLocale()) === "en";
   return (
-    <footer id="about" className="studio-contact">
+    <footer id="contact" className="studio-contact">
       <div>
-        <Image
-          src="/fotoPerfilOficial.webp"
-          width={110}
-          height={110}
-          alt="Felipe Srutkoske"
-        />
-        <div>
-          <h2>{en ? "Contact" : "Contato"}</h2>
-          <a className="email" href={"mailto:" + profile.email}>
-            {profile.email}
-          </a>
-        </div>
+        <h2>{en ? "Contact" : "Contato"}</h2>
+        <a className="email" href={"mailto:" + profile.email}>
+          {profile.email}
+        </a>
       </div>
       <nav>
         <a href={profile.linkedinUrl}>

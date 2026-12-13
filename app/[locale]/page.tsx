@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { MergeDemo } from "@/components/ygg-preview";
 import TrackItScreens from "@/components/trackit-screens";
 import ProjectCapture from "@/components/project-capture";
 import ProductionExperience from "@/components/sections/production-experience";
@@ -30,6 +32,7 @@ export default async function Home({
       <EditorialNav />
       <main>
         <HeroEditorial />
+        <ProductionExperience locale={locale} />
         <div id="works" className="collection">
           <h2 className="collection-heading">
             {en ? "Selected projects" : "Projetos selecionados"}
@@ -56,6 +59,7 @@ export default async function Home({
             </div>
             <ProjectCapture
               title="Ygg"
+              demo={<MergeDemo en={en} />}
               captures={[
                 {
                   caption: "Diff / Go",
@@ -92,7 +96,9 @@ export default async function Home({
               title="Brokkr"
               captures={[
                 {
-                  caption: en ? "Sample ATS analysis" : "Exemplo de análise ATS",
+                  caption: en
+                    ? "Sample ATS analysis"
+                    : "Exemplo de análise ATS",
                   src: "/brokkr-ats.webp",
                   width: 3078,
                   height: 2064,
@@ -144,7 +150,59 @@ export default async function Home({
             </Link>
           </aside>
         </div>
-        <ProductionExperience locale={locale} />
+        <section className="about-copy" id="about">
+          <Image
+            src="/fotoPerfilOficial.webp"
+            alt="Felipe Srutkoske"
+            width={448}
+            height={598}
+            sizes="(max-width:720px) 45vw, 360px"
+          />
+          <div>
+            <h2>{en ? "About me" : "Sobre mim"}</h2>
+            {en ? (
+              <>
+                <p>
+                  I’m Felipe, a developer from Campo Mourão, Brazil. I’ve worked
+                  on everything from database design to Linux deployments. In my
+                  own projects, I keep coming back to how software feels to use.
+                </p>
+                <p>
+                  In <a href="#ygg">Ygg</a>, that meant putting both versions of
+                  a file side by side so I could resolve a Git conflict without
+                  leaving the terminal.
+                </p>
+                <p>
+                  With <a href="#bot">Mr. Bot</a>, it meant figuring out when a
+                  robot should sit still. The first version was so busy jumping
+                  and spinning that he barely noticed you. Now he pauses to
+                  follow your cursor.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  Sou o Felipe, de Campo Mourão, no Paraná. Na Skypass, meu
+                  trabalho ia da modelagem do banco de dados ao deploy em
+                  Linux. Nos projetos pessoais, gosto de explorar como as
+                  pessoas interagem com o que eu construo.
+                </p>
+                <p>
+                  No <a href="#ygg">Ygg</a>, eu queria resolver conflitos do Git
+                  sem sair do terminal. Coloquei as duas versões do arquivo lado
+                  a lado pra poder comparar e escolher o que manter, trecho por
+                  trecho.
+                </p>
+                <p>
+                  Com o <a href="#bot">Mr. Bot</a>, o desafio foi descobrir
+                  quando um robô deve ficar quieto. Na primeira versão, ele
+                  pulava e girava tanto que mal olhava pra você. Agora ele
+                  para pra acompanhar o cursor.
+                </p>
+              </>
+            )}
+          </div>
+        </section>
       </main>
       <AboutContact />
     </>

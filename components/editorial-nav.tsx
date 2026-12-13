@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpRight } from "lucide-react";
-import { profile } from "@/data/profile";
+
 import { Link, usePathname } from "@/navigation";
 
 export default function EditorialNav({
@@ -19,8 +19,11 @@ export default function EditorialNav({
         fs<span>.</span>
       </Link>
       <nav aria-label={en ? "Navigation" : "Navegação"}>
+        <Link className="experience-link" href="/#production">
+          {en ? "Experience" : "Experiência"}
+        </Link>
         <Link href="/#works">{t("works")}</Link>
-        <Link href="/#about">{t("contact")}</Link>
+        <Link href="/#about">{en ? "About" : "Sobre"}</Link>
         <Link
           href={pathname}
           locale={en ? "pt" : "en"}
@@ -29,9 +32,9 @@ export default function EditorialNav({
         >
           {en ? "PT" : "EN"}
         </Link>
-        <a className="resume-pill" href={profile.resumePath}>
-          {t("cv")} <ArrowUpRight size={15} />
-        </a>
+        <Link className="resume-pill" href="/#contact">
+          {t("contact")} <ArrowUpRight size={15} />
+        </Link>
       </nav>
     </header>
   );

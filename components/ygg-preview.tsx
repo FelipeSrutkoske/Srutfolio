@@ -6,7 +6,6 @@ import { GitMerge } from "lucide-react";
 
 export default function YggPreview({ en }: { en: boolean }) {
   const [showDemo, setShowDemo] = useState(false);
-  const [incoming, setIncoming] = useState(false);
   return (
     <div className="ygg-terminal">
       <div className="term-head">
@@ -42,34 +41,41 @@ export default function YggPreview({ en }: { en: boolean }) {
           />
         </a>
       ) : (
-        <div className="term-body">
-          <p>{en ? "Resolve a conflict" : "Resolver um conflito"}</p>
-          <div className="diff-choices">
-            {[false, true].map((value) => (
-              <button
-                key={String(value)}
-                aria-pressed={incoming === value}
-                onClick={() => setIncoming(value)}
-              >
-                <small>
-                  {value
-                    ? en
-                      ? "Incoming version"
-                      : "Versão recebida"
-                    : en
-                      ? "Your version"
-                      : "Sua versão"}
-                </small>
-                <code>const timeout = {value ? 60 : 30}</code>
-              </button>
-            ))}
-          </div>
-          <div className="term-result" aria-live="polite">
-            <small>{en ? "Merge preview" : "Prévia do merge"}</small>
-            <code>const timeout = {incoming ? 60 : 30}</code>
-          </div>
-        </div>
+        <MergeDemo en={en} />
       )}
+    </div>
+  );
+}
+
+export function MergeDemo({ en }: { en: boolean }) {
+  const [incoming, setIncoming] = useState(false);
+  return (
+    <div className="term-body">
+      <p>{en ? "Resolve a conflict" : "Resolver um conflito"}</p>
+      <div className="diff-choices">
+        {[false, true].map((value) => (
+          <button
+            key={String(value)}
+            aria-pressed={incoming === value}
+            onClick={() => setIncoming(value)}
+          >
+            <small>
+              {value
+                ? en
+                  ? "Incoming version"
+                  : "Versão recebida"
+                : en
+                  ? "Your version"
+                  : "Sua versão"}
+            </small>
+            <code>const timeout = {value ? 60 : 30}</code>
+          </button>
+        ))}
+      </div>
+      <div className="term-result" aria-live="polite">
+        <small>{en ? "Merge preview" : "Prévia do merge"}</small>
+        <code>const timeout = {incoming ? 60 : 30}</code>
+      </div>
     </div>
   );
 }

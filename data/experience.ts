@@ -57,17 +57,16 @@ export const productionExperience: ProductionExperienceData = {
       outcomeHighlight: "Zero incidentes pós-deploy",
       outcomeHighlightEn: "Zero post-deploy incidents",
       context:
-        "Funcionalidade contratada por cliente para controle operacional dentro do sistema corporativo existente.",
-      contextEn:
-        "Client-commissioned module required to track operational service orders inside the existing ERP.",
+        "Um cliente precisava acompanhar as ordens de serviço dentro do ERP.",
+      contextEn: "A client needed to track service orders inside the ERP.",
       execution:
-        "Modelagem relacional do banco, criação de tabelas e constraints em MySQL/Oracle, desenvolvimento backend em PHP, telas, integrações, testes e versionamento em Git.",
+        "Modelei as tabelas e restrições em MySQL e Oracle, implementei o backend em PHP e criei as telas e integrações. Também testei o módulo e fiz o deploy via SSH.",
       executionEn:
-        "Designed the relational schema, created tables and constraints in MySQL/Oracle, implemented PHP backend endpoints, UI screens, integrations, and tests under Git.",
+        "I designed the tables and constraints in MySQL and Oracle, built the PHP backend, screens and integrations, tested the module and deployed it over SSH.",
       outcome:
-        "Entregue em produção via SSH e adotado na operação diária do cliente com zero incidentes após o deploy.",
+        "O cliente passou a usar o módulo diariamente, sem incidentes após a publicação.",
       outcomeEn:
-        "Shipped to production over SSH and adopted in daily client operations with zero post-deploy incidents.",
+        "The client adopted the module for daily use with no incidents after release.",
       stack: ["PHP", "MySQL", "Oracle", "Linux SSH"],
     },
     {
@@ -79,17 +78,15 @@ export const productionExperience: ProductionExperienceData = {
       outcomeHighlight: "Zero reenvios manuais",
       outcomeHighlightEn: "Zero manual resends",
       context:
-        "Antes, a equipe precisava conferir e reenviar manualmente alertas de faturamento quase todos os dias, cliente por cliente.",
+        "Quase todo dia, a equipe conferia e reenviava alertas de faturamento, empresa por empresa.",
       contextEn:
-        "Previously, the team had to manually check and resend billing alerts almost every day, one client at a time.",
+        "Almost every day, the team checked and resent billing alerts one company at a time.",
       execution:
-        "Desenvolvimento integral da API em Node.js, queries SQL por empresa cliente, estrutura de banco e disparos automáticos de e-mail via Nodemailer para cada usuário cadastrado.",
+        "Criei uma API em Node.js que consulta vendas e cancelamentos de passagens por empresa e envia os valores e percentuais por e-mail aos usuários cadastrados. Implementei as consultas SQL, o envio com Nodemailer e o deploy.",
       executionEn:
-        "Built the Node.js API, per-tenant SQL queries, database structures, and automated email dispatching via Nodemailer for every registered recipient.",
-      outcome:
-        "Eliminou os reenvios manuais diários — após entrar em produção, o fluxo passou a rodar sem precisar de reenvio manual.",
-      outcomeEn:
-        "Eliminated daily one-by-one manual resends — once live in production, alerts ran reliably with zero manual resends.",
+        "I built a Node.js API that queries ticket sales and cancellations for each company and emails totals and percentages to registered users. I wrote the SQL queries, integrated Nodemailer and deployed the service.",
+      outcome: "A equipe deixou de fazer os reenvios manuais.",
+      outcomeEn: "The team no longer had to resend alerts manually.",
       stack: ["Node.js", "Nodemailer", "SQL", "Deploy Linux"],
     },
     {
@@ -101,17 +98,17 @@ export const productionExperience: ProductionExperienceData = {
       outcomeHighlight: "Checagem automática via SSH",
       outcomeHighlightEn: "Automated SSH checks",
       context:
-        "Rotinas críticas de infraestrutura e migração de dados exigiam checagens repetitivas em múltiplos servidores e bases de clientes.",
+        "A equipe precisava conferir o espaço em disco de várias máquinas virtuais e validar importações entre bases de clientes.",
       contextEn:
         "Critical infrastructure checks and client data imports required repetitive manual verification across multiple servers and databases.",
       execution:
-        "Escrita de scripts Python para monitorar ocupação de disco em VMs Linux via SSH e automação em JavaScript para conferência de importações entre bases de clientes.",
+        "Escrevi scripts em Python para consultar as VMs Linux via SSH e uma rotina em JavaScript para comparar os dados importados.",
       executionEn:
         "Wrote Python scripts to monitor disk usage across Linux VMs over SSH and JavaScript tooling to automatically verify data imports between client databases.",
       outcome:
-        "Detecção antecipada de risco de disco cheio e redução de falhas silenciosas em cargas de dados.",
+        "Com essas checagens, conseguimos antecipar problemas de disco cheio e identificar divergências que passavam despercebidas nas importações.",
       outcomeEn:
-        "Earlier detection of disk-pressure risks and fewer silent discrepancies during client data imports.",
+        "These checks helped us spot disks nearing capacity and catch discrepancies that had previously gone unnoticed during imports.",
       stack: ["Python", "SSH", "JavaScript", "Linux"],
     },
     {
@@ -123,17 +120,14 @@ export const productionExperience: ProductionExperienceData = {
       outcomeHighlight: "Apoio à contenção",
       outcomeHighlightEn: "Supported incident containment",
       context:
-        "Um servidor Linux apresentou comportamento anômalo em produção.",
-      contextEn:
-        "A production Linux server showed unusual behavior.",
+        "Um servidor de produção começou a se comportar de forma incomum.",
+      contextEn: "A production Linux server showed unusual behavior.",
       execution:
-        "Investiguei processos e acessos no servidor e documentei os achados para a equipe.",
+        "Ao analisar processos e acessos, identifiquei sinais de mineração de criptomoedas e documentei o que encontrei.",
       executionEn:
-        "I investigated processes and access on the server and documented my findings for the team.",
-      outcome:
-        "A equipe usou os achados para conter o incidente.",
-      outcomeEn:
-        "The team used the findings to contain the incident.",
+        "I reviewed processes and access records, identified signs of cryptocurrency mining and documented my findings.",
+      outcome: "A equipe usou os achados para conter o incidente.",
+      outcomeEn: "The team used the findings to contain the incident.",
       stack: ["Linux", "SSH", "Segurança", "Troubleshooting"],
     },
   ],
@@ -157,7 +151,9 @@ export const languages = [
   {
     name: "Inglês",
     nameEn: "English",
-    level: "B2 (CEFR) — leitura técnica, escrita e comunicação para times remotos",
-    levelEn: "B2 (CEFR) — technical writing, documentation, and remote collaboration",
+    level:
+      "B2 (CEFR) — leitura técnica, escrita e comunicação para times remotos",
+    levelEn:
+      "B2 (CEFR) — technical writing, documentation, and remote collaboration",
   },
 ];
