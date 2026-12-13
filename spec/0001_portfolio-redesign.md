@@ -8,14 +8,14 @@
 
 | Problema | Onde está | Efeito no recrutador |
 |---|---|---|
-| A estrutura é a mesma de um currículo (`Hero → Whoami → Projects → Skills → Experience → Contact`) | [page.tsx](file:///home/fqls/Desenvolvimento/Portfolio/app/[locale]/page.tsx) | "Já vi isso, é um CV" |
-| Tudo é texto, sem nenhuma imagem de projeto | [projects.tsx](file:///home/fqls/Desenvolvimento/Portfolio/components/sections/projects.tsx) | Não dá para avaliar a qualidade visual do trabalho |
+| A estrutura é a mesma de um currículo (`Hero → Whoami → Projects → Skills → Experience → Contact`) | [page.tsx](../app/[locale]/page.tsx) | "Já vi isso, é um CV" |
+| Tudo é texto, sem nenhuma imagem de projeto | `projects.tsx` | Não dá para avaliar a qualidade visual do trabalho |
 | Os 5 projetos têm o mesmo peso (grid de 3 colunas e mesmo `WindowFrame`) | `projects.tsx` | O olho não sabe para onde ir |
-| Uma única fonte (JetBrains Mono) em tudo | [DESIGN.md](file:///home/fqls/Desenvolvimento/Portfolio/DESIGN.md) | Pouca hierarquia, cansa ler |
+| Uma única fonte (JetBrains Mono) em tudo | `DESIGN.md` | Pouca hierarquia, cansa ler |
 | Neon `#39ff14` usado em muitos lugares | tokens `primary-container` | Perde força como destaque |
 | Os efeitos (glitch, decrypt, letter-glitch) são só decoração | `components/*` | Custo de performance sem mostrar competência |
 | Posicionamento inconsistente (Go aparece em um texto e some em outro; 13 tecnologias listadas) | `messages/*.json`, `data/profile.ts` | Parece generalista sem foco |
-| Experiência sem números | [experience.ts](file:///home/fqls/Desenvolvimento/Portfolio/data/experience.ts) | Não mostra impacto |
+| Experiência sem números | [experience.ts](../data/experience.ts) | Não mostra impacto |
 | O README do repo ainda é o padrão do `create-next-app` | `README.md` | Recrutador técnico abre o repo e vê descuido |
 
 ---
@@ -139,8 +139,8 @@ Hoje mantenho sistemas e infraestrutura em produção na Skypass.      (corpo 20
 ```
 
 **Elemento visual (direita), com 3 opções em ordem de preferência:**
-1. **Terminal interativo compacto** (reaproveita o [terminal.tsx](file:///home/fqls/Desenvolvimento/Portfolio/components/terminal.tsx)): janela de 420×320 já "rodando" `$ curl api.felipe.dev/status`, que devolve um JSON bonito com stack, local e disponibilidade. Quem quiser digita comandos. **É um bônus, não a navegação principal.**
-2. Retrato ASCII ([ascii-portrait.tsx](file:///home/fqls/Desenvolvimento/Portfolio/components/ascii-portrait.tsx)) que vira a **foto real** no hover. Gera conexão humana e mantém a identidade.
+1. **Terminal interativo compacto** (reaproveita o `terminal.tsx`): janela de 420×320 já "rodando" `$ curl api.felipe.dev/status`, que devolve um JSON bonito com stack, local e disponibilidade. Quem quiser digita comandos. **É um bônus, não a navegação principal.**
+2. Retrato ASCII (`ascii-portrait.tsx`) que vira a **foto real** no hover. Gera conexão humana e mantém a identidade.
 3. Mini-diagrama animado de requisição (cliente → API → DB) com pacotes de luz percorrendo as linhas.
 
 **Mobile:** texto primeiro, CTAs ocupando a largura toda e o terminal embaixo, menor e não interativo.
