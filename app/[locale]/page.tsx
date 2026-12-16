@@ -163,9 +163,7 @@ export default async function Home({
             {en ? (
               <>
                 <p>
-                  I’m Felipe, a developer from Campo Mourão, Brazil. I’ve worked
-                  on everything from database design to Linux deployments. In my
-                  own projects, I keep coming back to how software feels to use.
+                  A developer focused on transforming problems into functional systems and bringing projects to life, from data modeling to deployment in production. With a degree in Systems Analysis and Development, I have experience both in diagnosing and maintaining live systems and in building complete products from the ground up. I primarily work with Go, TypeScript, SQL databases (PostgreSQL, MySQL, Oracle), Linux, and Docker, always prioritizing clarity, security, and ease of maintenance.
                 </p>
                 <p>
                   In <a href="#ygg">Ygg</a>, that meant putting both versions of
@@ -182,10 +180,7 @@ export default async function Home({
             ) : (
               <>
                 <p>
-                  Sou o Felipe, de Campo Mourão, no Paraná. Na Skypass, meu
-                  trabalho ia da modelagem do banco de dados ao deploy em
-                  Linux. Nos projetos pessoais, gosto de explorar como as
-                  pessoas interagem com o que eu construo.
+                  Desenvolvedor focado em transformar problemas em sistemas funcionais e tirar projetos do papel, da modelagem de dados ao deploy em produção. Formado em Análise e Desenvolvimento de Sistemas, tenho vivência tanto no diagnóstico e sustentação de sistemas em operação quanto na construção de produtos completos do zero. Trabalho principalmente com Go, TypeScript, bancos SQL (PostgreSQL, MySQL, Oracle), Linux e Docker, sempre priorizando clareza, segurança e manutenção simples.
                 </p>
                 <p>
                   No <a href="#ygg">Ygg</a>, eu queria resolver conflitos do Git
