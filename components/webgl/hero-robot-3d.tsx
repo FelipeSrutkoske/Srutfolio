@@ -486,8 +486,12 @@ const easeInOutCubic = (t: number) =>
 
 export default function HeroRobot3D({
   original = false,
+  onReady,
+  initialPointer,
 }: {
   original?: boolean;
+  onReady: (container: HTMLElement | null) => void;
+  initialPointer: React.RefObject<PointerEvent | null>;
 }) {
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -517,7 +521,10 @@ export default function HeroRobot3D({
   };
 
   useEffect(() => {
-    if (!webglAvailable) return;
+    if (!webglAvailable) {
+      onReady(null);
+      return;
+    }
     const container = containerRef.current;
     if (!container) return;
 
@@ -533,6 +540,7 @@ export default function HeroRobot3D({
         powerPreference: "high-performance",
       });
     } catch {
+      onReady(null);
       return;
     }
 
@@ -571,7 +579,7 @@ export default function HeroRobot3D({
       renderer.toneMappingExposure = 0.86;
     }
 
-    // Soft studio lighting (bright, low contrast like a product shot)
+    // The two edges pick up the violet and blue of the light field.
     const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.35);
     keyLight.position.set(3.2, 6.0, 4.4);
     keyLight.castShadow = true;
@@ -590,15 +598,15 @@ export default function HeroRobot3D({
     scene.add(keyLight);
     scene.add(keyLight.target);
 
-    const rimLight = new THREE.DirectionalLight(0xffe6b8, 0.7);
+    const rimLight = new THREE.DirectionalLight(0xab67ff, 4.5);
     rimLight.position.set(-4.2, 2.8, -3.2);
     scene.add(rimLight);
 
-    const coolKicker = new THREE.DirectionalLight(0xe3ecff, 0.45);
-    coolKicker.position.set(-3.0, -1.2, 2.8);
+    const coolKicker = new THREE.DirectionalLight(0x47adff, 3.1);
+    coolKicker.position.set(4.2, -1.2, -3.2);
     scene.add(coolKicker);
 
-    const fillLight = new THREE.HemisphereLight(0xffffff, 0xd9d4c8, 0.65);
+    const fillLight = new THREE.HemisphereLight(0xf1eeff, 0x9080ff, 0.8);
     scene.add(fillLight);
 
     const disposables: Array<{ dispose: () => void }> = [];
@@ -1270,6 +1278,9 @@ export default function HeroRobot3D({
 
     const events = new AbortController();
     const { signal } = events;
+    if (initialPointer.current) {
+      onWindowPointerMove(initialPointer.current);
+    }
     window.addEventListener("pointermove", onWindowPointerMove, {
       passive: true,
       signal,
@@ -1312,6 +1323,7 @@ export default function HeroRobot3D({
         for (const name of ["pointerenter", "pointerleave", "focus", "blur"]) {
           link.addEventListener(name, update, { signal: events.signal });
         }
+        update();
       });
 
     const resizeObserver = new ResizeObserver((entries) => {
@@ -1771,6 +1783,7 @@ export default function HeroRobot3D({
       };
       animate();
     }
+    onReady(container);
 
     return () => {
       disposed = true;
@@ -1789,7 +1802,7 @@ export default function HeroRobot3D({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [webglAvailable, original]);
+  }, [webglAvailable, original, onReady, initialPointer]);
 
   if (!webglAvailable) {
     return null;
@@ -1804,7 +1817,7 @@ export default function HeroRobot3D({
         aria-hidden={!isSpeaking}
         type="button"
         onClick={handleManualInteract}
-        className={`absolute left-0 top-0 z-10 max-w-[260px] cursor-pointer whitespace-normal border border-ink bg-paper px-3.5 py-2 text-center font-mono text-xs font-medium leading-snug text-ink shadow-[3px_3px_0px_#0E0E0D] transition-opacity duration-300 hover:bg-mustard-soft ${
+        className={`bot-speech absolute left-0 top-0 z-10 max-w-[260px] cursor-pointer whitespace-normal border px-4 py-2 text-center text-sm font-medium leading-snug ${
           isSpeaking ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
@@ -1817,7 +1830,7 @@ export default function HeroRobot3D({
         </span>
         <span
           aria-hidden="true"
-          className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-ink bg-paper"
+          className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r"
         />
       </button>
 

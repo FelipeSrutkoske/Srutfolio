@@ -86,7 +86,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <EditorialNav isSubpage />
+      <EditorialNav />
 
       <main className="mx-auto max-w-container-max px-4 py-12 md:px-8 md:py-16">
         <Link

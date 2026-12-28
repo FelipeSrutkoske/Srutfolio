@@ -4,6 +4,9 @@
     "description": "Ygg, Brokkr e TrackIt. Projetos de Felipe Srutkoske, desenvolvedor em Campo Mourão, PR."
   },
   "nav": {
+    "label": "Navegação",
+    "experience": "Experiência",
+    "about": "Sobre",
     "works": "Projetos",
     "production": "Produção",
     "stack": "Stack",
@@ -14,6 +17,17 @@
     "close": "Fechar"
   },
   "hero": {
+    "line": "De ferramentas para Git a sistemas ERP em produção.",
+    "actions": "Conheça meu trabalho",
+    "projects": "Ver projetos",
+    "bot": "Mr. Bot, o robô do Felipe",
+    "cursor": "Mr. Bot acompanha seu cursor.",
+    "touch": "Toque no Mr. Bot para conversar.",
+    "pauseField": "Pausar animação de fundo",
+    "playField": "Retomar animação de fundo",
+    "ygg": "Git no terminal",
+    "brokkr": "Currículos para vagas de tech",
+    "trackit": "Despacho e rastreio de entregas",
     "status": "Disponível para vagas remotas · Brasil & Internacional",
     "statusShort": "Remoto · Brasil & Internacional",
     "headline": "Software sólido, do primeiro commit ao servidor em produção.",
@@ -30,10 +44,26 @@
     "scrollCue": "Ver arquitetura & projetos"
   },
   "works": {
+    "selected": "Projetos selecionados",
+    "other": "Outros projetos",
+    "vehigo": "Plataforma de aluguel de veículos em microsserviços.",
+    "look4": "Inspeção de links suspeitos e rastreamento de redirecionamentos.",
+    "ygg": "Resolva conflitos do Git diretamente no terminal, comparando versões trecho por trecho.",
+    "brokkr": "O Brokkr compara seu currículo com a vaga e destaca os requisitos que ficaram de fora.",
+    "trackit": "No meu TCC, conectei o despacho de entregas no painel web à consulta de rotas no app do motorista.",
+    "private": "SaaS independente · Código privado",
+    "analysis": "Ver análise ATS",
+    "atsAlt": "Exemplo do Brokkr: a análise aponta que falta OpenTelemetry no currículo.",
+    "conflict": "Conflito",
+    "conflictAlt": "O Ygg compara duas versões de uma linha de código antes do merge.",
+    "diffAlt": "Ygg mostra os arquivos alterados ao lado de um diff em Go.",
+    "tryMerge": "Testar o merge",
+    "enlarge": "Ampliar {title}",
+    "screens": "Telas de {title}",
     "eyebrow": "Projetos Públicos",
     "heading": "Código aberto e arquitetura documentada.",
     "subheading": "Repositórios auditáveis no GitHub, cada um com diagrama de arquitetura e registro de decisões técnicas e trade-offs.",
-    "viewCase": "Ler estudo de caso",
+    "viewCase": "Estudo de caso",
     "repo": "GitHub",
     "moreLabel": "Sistemas & Desktop Linux",
     "copyCmd": "Copiar",
@@ -42,6 +72,8 @@
     "tabProduct": "Produto"
   },
   "production": {
+    "title": "Experiência",
+    "summary": "Desenvolvi e mantive um ERP para várias empresas com PHP, Node.js e Angular. Também fazia os deploys em Linux.",
     "eyebrow": "Engenharia em Produção",
     "heading": "Experiência real em sistemas corporativos.",
     "subheading": "Atuação direta em sustentação, desenvolvimento ponta a ponta, bancos MySQL/Oracle e infraestrutura Linux.",
@@ -76,11 +108,16 @@
     "nextProject": "Próximo estudo de caso"
   },
   "about": {
+    "title": "Sobre mim",
+    "intro": "Sou formado em Análise e Desenvolvimento de Sistemas pelo {institution}. Trabalho principalmente com Go, TypeScript, bancos SQL, Linux e Docker.",
+    "story": "No <ygg>Ygg</ygg>, eu queria resolver conflitos do Git sem sair do terminal. Já com o <bot>Mr. Bot</bot>, o desafio foi descobrir quando um robô deve ficar quieto para acompanhar o cursor.",
     "eyebrow": "Sobre e contato",
     "heading": "Vamos conversar.",
+    "toTop": "Voltar ao topo",
     "bio": "Sou Analista de Sistemas e Desenvolvedor Backend/Fullstack em Campo Mourão (PR). Trabalhei por um ano mantendo e evoluindo sistemas corporativos multi-empresa em produção (PHP, Node.js, Angular, MySQL, Oracle e Linux/SSH) e venho aprofundando meus projetos em Go, arquitetura distribuída e ferramentas de sistemas.",
     "availability": "Aberto a oportunidades remotas (Brasil e internacional)",
     "copyEmail": "Copiar e-mail",
+    "copyManually": "E-mail selecionado. Copie o texto manualmente.",
     "copied": "Copiado",
     "resume": "Currículo PDF"
   },

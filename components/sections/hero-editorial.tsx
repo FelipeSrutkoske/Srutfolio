@@ -1,95 +1,77 @@
-"use client";
-
+import Image from "next/image";
+import {
+  ArrowDown,
+  ArrowDownRight,
+  ArrowUpRight,
+  Terminal,
+} from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 import { profile } from "@/data/profile";
-import dynamic from "next/dynamic";
-import { useLocale } from "next-intl";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import RobotStage from "@/components/webgl/robot-stage";
+import LightField from "@/components/light-field";
 
-const Robot = dynamic(() => import("@/components/webgl/hero-robot-3d"), {
-  ssr: false,
-});
+const projects = [
+  { title: "Ygg", slug: "ygg", thumbnail: "/projects/ygg-diff.webp" },
+  { title: "Brokkr", slug: "brokkr", thumbnail: "/brokkr-ats.webp" },
+  {
+    title: "TrackIt",
+    slug: "trackit",
+    thumbnail: "/projects/trackit-deliveries.webp",
+  },
+];
 
-export default function HeroEditorial() {
-  const en = useLocale() === "en";
-  const [original, setOriginal] = useState(false);
-  const [motion, setMotion] = useState(false);
-  useEffect(() => {
-    const query = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      setOriginal(
-        new URLSearchParams(location.search).get("bot") === "original",
-      );
-      setMotion(!query.matches);
-    };
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+export default async function HeroEditorial() {
+  const t = await getTranslations("hero");
+  const nav = await getTranslations("nav");
+  const locale = await getLocale();
+
   return (
-    <section className="studio-cover" id="bot">
-      <div className="cover-inner">
-        <div className="cover-copy">
-          <h1>
-            <span>Felipe</span>Srutkoske<i>.</i>
+    <section id="bot" className="cover" aria-labelledby="name">
+      <div className="cover-inner wrap grid-12">
+        <div className="hero-copy">
+          <p className="hero-role">
+            <Terminal size={24} strokeWidth={2.5} aria-hidden />
+            {locale === "en" ? profile.roleEn : profile.role}
+          </p>
+          <h1 id="name">
+            <span>Felipe</span> <span className="surname">Srutkoske</span>
           </h1>
-          <p className="cover-role">
-            {en ? "Fullstack developer" : "Desenvolvedor fullstack"}
-          </p>
-          <p className="cover-line">
-            {en
-              ? "From Git tools to ERP systems in production."
-              : "De ferramentas para Git a sistemas ERP em produção."}
-          </p>
-          <nav
-            className="cover-foot"
-            aria-label={en ? "Explore my work" : "Conheça meu trabalho"}
-          >
-            <a className="cover-action" href="#works">
-              {en ? "View projects" : "Ver projetos"}{" "}
-              <ArrowDownRight size={19} />
+          <p className="hero-line">{t("line")}</p>
+          <nav className="hero-links" aria-label={t("actions")}>
+            <a className="action" href="#works">
+              {t("projects")} <ArrowDown size={18} aria-hidden />
             </a>
-            <a href={profile.resumePath}>
-              {en ? "Résumé" : "Currículo"} <ArrowUpRight size={18} />
+            <a className="text-link" href={profile.resumePath}>
+              {nav("cv")} <ArrowUpRight size={18} aria-hidden />
             </a>
           </nav>
         </div>
-        <div
-          className="robot-stage"
-          data-original={original}
-          aria-label={
-            en ? "Mr. Bot, Felipe’s robot" : "Mr. Bot, o robô do Felipe"
-          }
-          role="group"
-        >
-          <div className="cover-orbit" aria-hidden="true" />
-          {motion && <Robot original={original} />}
-        </div>
-        <div className="cover-index">
-          {[
-            ["Ygg", en ? "Git in the terminal" : "Git no terminal"],
-            [
-              "Brokkr",
-              en ? "Résumés for tech jobs" : "Currículos para vagas de tech",
-            ],
-            [
-              "TrackIt",
-              en
-                ? "Dispatch and delivery tracking"
-                : "Despacho e rastreio de entregas",
-            ],
-          ].map(([title, description]) => (
-            <a
-              data-project={title}
-              key={title}
-              href={"#" + title.toLowerCase()}
-            >
+        <RobotStage />
+        <LightField />
+        <nav className="hero-index" aria-label={nav("works")}>
+          {projects.map(({ title, slug, thumbnail }) => (
+            <a key={slug} data-project={title} href={`#${slug}`}>
+              <span className={`miniature ${slug}-art`} aria-hidden>
+                {slug === "trackit" ? (
+                  <>
+                    <Image src={thumbnail} alt="" width={48} height={100} />
+                    <Image
+                      src="/projects/trackit-details.webp"
+                      alt=""
+                      width={48}
+                      height={100}
+                    />
+                  </>
+                ) : (
+                  <Image src={thumbnail} alt="" fill sizes="128px" />
+                )}
+              </span>
               <strong>{title}</strong>
-              <span>{description}</span>
-              <ArrowDownRight size={18} />
+              <span className="index-detail">{t(slug)}</span>
+              <ArrowDownRight size={18} aria-hidden />
             </a>
           ))}
-        </div>
+        </nav>
       </div>
     </section>
   );

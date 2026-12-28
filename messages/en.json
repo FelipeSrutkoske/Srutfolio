@@ -4,6 +4,9 @@
     "description": "Ygg, Brokkr and TrackIt. Selected projects by Felipe Srutkoske."
   },
   "nav": {
+    "label": "Navigation",
+    "experience": "Experience",
+    "about": "About",
     "works": "Projects",
     "production": "Production",
     "stack": "Stack",
@@ -14,6 +17,17 @@
     "close": "Close"
   },
   "hero": {
+    "line": "From Git tools to ERP systems in production.",
+    "actions": "Explore my work",
+    "projects": "View projects",
+    "bot": "Mr. Bot, Felipe’s robot",
+    "cursor": "Mr. Bot follows your cursor.",
+    "touch": "Tap Mr. Bot to talk.",
+    "pauseField": "Pause background animation",
+    "playField": "Resume background animation",
+    "ygg": "Git in the terminal",
+    "brokkr": "Résumés for tech jobs",
+    "trackit": "Dispatch and delivery tracking",
     "status": "Open to remote roles · Brazil & International",
     "statusShort": "Remote · Brazil & International",
     "headline": "Reliable software, from first commit to production Linux.",
@@ -30,10 +44,26 @@
     "scrollCue": "Inspect architecture & works"
   },
   "works": {
+    "selected": "Selected projects",
+    "other": "Other projects",
+    "vehigo": "Microservices platform for vehicle rentals.",
+    "look4": "Suspicious URL scanner and redirect chain tracer.",
+    "ygg": "Resolve Git conflicts in the terminal by comparing versions one chunk at a time.",
+    "brokkr": "Brokkr compares your résumé with a job posting and highlights missing requirements.",
+    "trackit": "For my capstone, I connected web dispatch with route lookup in the driver’s mobile app.",
+    "private": "Independent SaaS · Private source",
+    "analysis": "View ATS analysis",
+    "atsAlt": "Brokkr’s sample analysis flags OpenTelemetry as missing from the résumé.",
+    "conflict": "Conflict",
+    "conflictAlt": "Ygg compares two versions of a line of code before merging.",
+    "diffAlt": "Ygg shows the changed files alongside a Go diff.",
+    "tryMerge": "Try the merge",
+    "enlarge": "Enlarge {title}",
+    "screens": "{title} screenshots",
     "eyebrow": "Public Projects",
     "heading": "Open source and documented architecture.",
     "subheading": "Auditable GitHub repositories backed by system diagrams, concrete engineering decisions, and explicit trade-offs.",
-    "viewCase": "Read case study",
+    "viewCase": "Case study",
     "repo": "GitHub",
     "moreLabel": "Systems & Linux Desktop",
     "copyCmd": "Copy",
@@ -42,6 +72,8 @@
     "tabProduct": "Product"
   },
   "production": {
+    "title": "Experience",
+    "summary": "I built and supported an ERP for several companies using PHP, Node.js and Angular, and deployed changes to Linux servers.",
     "eyebrow": "Production Engineering",
     "heading": "Hands-on enterprise production experience.",
     "subheading": "Direct ownership across live incident troubleshooting, zero-to-production modules, MySQL/Oracle databases, and Linux servers.",
@@ -76,11 +108,16 @@
     "nextProject": "Next case study"
   },
   "about": {
+    "title": "About me",
+    "toTop": "Back to top",
+    "intro": "I earned a degree in Systems Analysis and Development at {institution}. I work primarily with Go, TypeScript, SQL databases, Linux and Docker.",
+    "story": "I built <ygg>Ygg</ygg> to resolve Git conflicts without leaving the terminal. With <bot>Mr. Bot</bot>, the challenge was figuring out when a robot should sit still to follow your cursor.",
     "eyebrow": "About & contact",
     "heading": "Get in touch.",
     "bio": "I'm a Systems Analyst and Backend/Fullstack Developer based in Paraná, Brazil. I spent a year maintaining and shipping multi-tenant enterprise software in production (PHP, Node.js, Angular, MySQL, Oracle, and Linux/SSH), and I'm deepening my work in Go, distributed architectures, and systems tooling.",
     "availability": "Open to remote roles (Brazil & international)",
     "copyEmail": "Copy email",
+    "copyManually": "Email selected. Copy the text manually.",
     "copied": "Copied",
     "resume": "Resume PDF"
   },

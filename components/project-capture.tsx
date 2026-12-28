@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type ReactNode } from "react";
-import { Expand, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { Expand, GitMerge, X, ZoomIn, ZoomOut } from "lucide-react";
 
 interface Capture {
   caption: string;
@@ -13,113 +14,179 @@ interface Capture {
 }
 
 interface CaptureProps {
+  slug: string;
   title: string;
-  captures: [Capture, ...Capture[]];
-  en: boolean;
+  captures: Capture[];
   children: ReactNode;
+  links?: ReactNode;
   demo?: ReactNode;
 }
 
 export default function ProjectCapture({
+  slug,
   title,
   captures,
-  en,
   children,
+  links,
   demo,
 }: CaptureProps) {
+  const t = useTranslations("works");
+  const nav = useTranslations("nav");
   const dialog = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState(0);
-  const [showDemo, setShowDemo] = useState(false);
-  const { caption, src, alt, width, height } = captures[selected];
+  const [selected, setSelected] = useState<number | null>(null);
+  const [zoom, setZoom] = useState(false);
+  const capture = selected === null ? null : captures[selected];
+  const phones = slug === "trackit";
+
+  function select(index: number | null) {
+    setZoom(false);
+    setSelected(index);
+  }
+
+  function open(index = 0) {
+    select(index);
+    dialog.current?.showModal();
+  }
+
+  function tilt(event: PointerEvent<HTMLButtonElement>) {
+    if (
+      event.pointerType !== "mouse" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const el = event.currentTarget;
+    const { left, top, width, height } = el.getBoundingClientRect();
+    const x = (event.clientX - left) / width - 0.5;
+    const y = (event.clientY - top) / height - 0.5;
+    el.style.setProperty(
+      "--tilt",
+      `rotateX(${-y * 10}deg) rotateY(${x * 12}deg)`,
+    );
+  }
+
   return (
-    <figure className="terminal-mount">
-      <figcaption className="term-head">
-        <strong>{title}</strong>
-        <code>{caption}</code>
-      </figcaption>
-      {(captures.length > 1 || demo) && (
-        <div
-          className="terminal-views"
-          role="group"
-          aria-label={en ? "Project screenshots" : "Telas do projeto"}
-        >
-          {captures.map((capture, index) => (
-            <button
-              key={capture.src}
-              type="button"
-              aria-pressed={!showDemo && index === selected}
-              onClick={() => {
-                setSelected(index);
-                setShowDemo(false);
-              }}
-            >
-              {captures.length === 1
-                ? en
-                  ? "Terminal capture"
-                  : "Captura do terminal"
-                : capture.caption}
-            </button>
-          ))}
+    <article id={slug} className={`showcase grid-12 ${slug}-art`}>
+      <div className="work-description">
+        {children}
+        <div className="work-actions">
+          {links}
           {demo && (
             <button
               type="button"
-              aria-pressed={showDemo}
-              onClick={() => setShowDemo(true)}
+              className="text-link"
+              onClick={() => open(captures.length)}
             >
-              {en ? "Try the merge" : "Testar o merge"}
+              {t("tryMerge")} <GitMerge aria-hidden size={16} />
+            </button>
+          )}
+          {!links && (
+            <button type="button" className="text-link" onClick={() => open()}>
+              {captures[0].caption} <Expand aria-hidden size={16} />
             </button>
           )}
         </div>
-      )}
-      {showDemo ? (
-        <div className="ygg-terminal">{demo}</div>
-      ) : (
-        <button
-          type="button"
-          className="capture-button"
-          aria-label={(en ? "Enlarge " : "Ampliar ") + title}
-          onClick={() => dialog.current?.showModal()}
-        >
-          <Image
-            src={src}
-            alt={alt}
-            width={width}
-            height={height}
-            sizes="(max-width: 720px) 90vw, 45vw"
-          />
-          <span>
-            <Expand size={17} />
-          </span>
-        </button>
-      )}
-      <div className="capture-foot">{children}</div>
+      </div>
+      <button
+        type="button"
+        className="work-preview"
+        aria-label={t("enlarge", { title })}
+        onPointerMove={tilt}
+        onPointerLeave={(event) =>
+          event.currentTarget.style.removeProperty("--tilt")
+        }
+        onClick={(event) =>
+          open(Number((event.target as HTMLElement).dataset.screen ?? 0))
+        }
+      >
+        <span className={phones ? "phone-pair" : "desktop-screen"}>
+          {(phones ? captures : captures.slice(0, 1)).map((screen, index) => (
+            <Image
+              key={screen.src}
+              data-screen={index}
+              src={screen.src}
+              alt={screen.alt}
+              width={screen.width}
+              height={screen.height}
+              unoptimized
+            />
+          ))}
+        </span>
+        <span className="zoom-icon">
+          <Expand size={18} aria-hidden />
+        </span>
+      </button>
       <dialog
         ref={dialog}
-        className="capture-dialog"
-        aria-label={title}
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current?.close();
+        className="work-dialog"
+        aria-label={t("screens", { title })}
+        onClose={() => select(null)}
+        onClick={(event) => {
+          if (event.target === dialog.current) dialog.current?.close();
         }}
       >
         <div>
           <header>
             <strong>{title}</strong>
+            {capture && (
+              <button
+                type="button"
+                aria-pressed={zoom}
+                aria-label={t("enlarge", { title })}
+                onClick={() => setZoom(!zoom)}
+              >
+                {zoom ? <ZoomOut aria-hidden /> : <ZoomIn aria-hidden />}
+              </button>
+            )}
             <button
-              aria-label={en ? "Close" : "Fechar"}
+              type="button"
+              aria-label={nav("close")}
               onClick={() => dialog.current?.close()}
             >
-              <X />
+              <X aria-hidden />
             </button>
           </header>
-          <Image
-            src={src}
-            alt={alt}
-            width={width}
-            height={height}
-            sizes="95vw"
-          />
+          {(captures.length > 1 || demo) && (
+            <div
+              className="screen-choices"
+              role="group"
+              aria-label={t("screens", { title })}
+            >
+              {captures.map((screen, index) => (
+                <button
+                  key={screen.src}
+                  type="button"
+                  aria-pressed={selected === index}
+                  onClick={() => select(index)}
+                >
+                  {screen.caption}
+                </button>
+              ))}
+              {demo && (
+                <button
+                  type="button"
+                  aria-pressed={selected === captures.length}
+                  onClick={() => select(captures.length)}
+                >
+                  {t("tryMerge")}
+                </button>
+              )}
+            </div>
+          )}
+          {capture ? (
+            <div className="screen-viewport" data-zoom={zoom} key={capture.src}>
+              <Image
+                src={capture.src}
+                alt={capture.alt}
+                width={capture.width}
+                height={capture.height}
+                unoptimized
+              />
+            </div>
+          ) : (
+            selected !== null && <div className="ygg-terminal">{demo}</div>
+          )}
         </div>
       </dialog>
-    </figure>
+    </article>
   );
 }

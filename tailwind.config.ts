@@ -1,9 +1,5 @@
 import type { Config } from "tailwindcss";
 
-/**
- * Editorial Engineering — Tailwind theme tokens.
- * Warm archival paper + charcoal ink + editorial mustard accent.
- */
 const config: Config = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
@@ -13,22 +9,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#F6F5F2",
-        "paper-alt": "#EAE8F0",
-        "paper-deep": "#DFDBFA",
-        ink: "#201D2B",
-        "ink-muted": "#52504A",
-        "ink-subtle": "#78756E",
-        mustard: "#C7BEFF",
-        "mustard-deep": "#5141AF",
-        "mustard-soft": "rgba(224, 167, 20, 0.14)",
-        rule: "rgba(14, 14, 13, 0.14)",
-        "rule-strong": "rgba(14, 14, 13, 0.85)",
+        paper: "rgb(var(--paper-rgb) / <alpha-value>)",
+        "paper-alt": "rgb(var(--surface-rgb) / <alpha-value>)",
+        "paper-deep": "var(--border)",
+        ink: "rgb(var(--ink-rgb) / <alpha-value>)",
+        "ink-muted": "var(--muted)",
+        "ink-subtle": "var(--muted)",
+        mustard: "var(--border)",
+        "mustard-deep": "var(--accent)",
+        "mustard-soft": "var(--surface)",
+        rule: "var(--border)",
+        "rule-strong": "var(--ink)",
       },
       fontFamily: {
         display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
         sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["ui-monospace", "ui-monospace", "monospace"],
+        mono: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       maxWidth: {
         "container-max": "1240px",

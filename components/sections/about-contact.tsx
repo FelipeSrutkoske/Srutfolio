@@ -1,28 +1,31 @@
-import { getLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { profile } from "@/data/profile";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
+import CopyEmail from "@/components/copy-email";
+import SignalLoop from "@/components/signal-loop";
 
 export default async function AboutContact() {
-  const en = (await getLocale()) === "en";
+  const t = await getTranslations("about");
   return (
-    <footer id="contact" className="studio-contact">
-      <div>
-        <h2>{en ? "Contact" : "Contato"}</h2>
-        <a className="email" href={"mailto:" + profile.email}>
-          {profile.email}
-        </a>
+    <footer id="contact" className="contact" aria-labelledby="contact-heading">
+      <SignalLoop />
+      <div className="wrap">
+        <h2 id="contact-heading">{t("heading")}</h2>
+        <CopyEmail email={profile.email} />
+        <div className="contact-links">
+          <div className="social-links">
+            <a href={profile.linkedinUrl} className="text-link">
+              LinkedIn <ArrowUpRight size={18} aria-hidden />
+            </a>
+            <a href={profile.githubUrl} className="text-link">
+              GitHub <ArrowUpRight size={18} aria-hidden />
+            </a>
+          </div>
+          <a className="to-top" href="#top" aria-label={t("toTop")}>
+            <ArrowUp aria-hidden />
+          </a>
+        </div>
       </div>
-      <nav>
-        <a href={profile.linkedinUrl}>
-          LinkedIn <ArrowUpRight />
-        </a>
-        <a href={profile.githubUrl}>
-          GitHub <ArrowUpRight />
-        </a>
-        <a href={profile.resumePath}>
-          {en ? "Resume" : "Currículo"} <ArrowUpRight />
-        </a>
-      </nav>
     </footer>
   );
 }

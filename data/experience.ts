@@ -52,8 +52,8 @@ export const productionExperience: ProductionExperienceData = {
       id: "service-order",
       tag: "Entrega ponta a ponta",
       tagEn: "End-to-end delivery",
-      title: "Módulo de Ordem de Serviço do zero",
-      titleEn: "Service Order module from scratch",
+      title: "Módulo de ordem de serviço",
+      titleEn: "Service order module",
       outcomeHighlight: "Zero incidentes pós-deploy",
       outcomeHighlightEn: "Zero post-deploy incidents",
       context:
@@ -64,17 +64,17 @@ export const productionExperience: ProductionExperienceData = {
       executionEn:
         "I designed the tables and constraints in MySQL and Oracle, built the PHP backend, screens and integrations, tested the module and deployed it over SSH.",
       outcome:
-        "O cliente passou a usar o módulo diariamente, sem incidentes após a publicação.",
+        "Uso diário pelo cliente, sem incidentes após a publicação.",
       outcomeEn:
-        "The client adopted the module for daily use with no incidents after release.",
+        "Daily use by the client, with no incidents after release.",
       stack: ["PHP", "MySQL", "Oracle", "Linux SSH"],
     },
     {
       id: "billing-alerts",
       tag: "Multi-empresa · Backend",
       tagEn: "Multi-tenant · Backend",
-      title: "Alertas automatizados de faturamento",
-      titleEn: "Automated multi-tenant billing alerts",
+      title: "Alertas de faturamento",
+      titleEn: "Billing alerts",
       outcomeHighlight: "Zero reenvios manuais",
       outcomeHighlightEn: "Zero manual resends",
       context:
@@ -106,9 +106,9 @@ export const productionExperience: ProductionExperienceData = {
       executionEn:
         "Wrote Python scripts to monitor disk usage across Linux VMs over SSH and JavaScript tooling to automatically verify data imports between client databases.",
       outcome:
-        "Com essas checagens, conseguimos antecipar problemas de disco cheio e identificar divergências que passavam despercebidas nas importações.",
+        "Detectamos discos perto do limite e divergências nas importações.",
       outcomeEn:
-        "These checks helped us spot disks nearing capacity and catch discrepancies that had previously gone unnoticed during imports.",
+        "We spotted disks nearing capacity and caught discrepancies in imported data.",
       stack: ["Python", "SSH", "JavaScript", "Linux"],
     },
     {

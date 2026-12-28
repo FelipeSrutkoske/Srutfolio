@@ -1,4 +1,5 @@
 import "@/app/globals.css";
+import "@/app/portfolio.css";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import {
@@ -110,8 +111,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   };
 
   return (
-    <html lang={locale} className={`${display.variable} ${body.variable}`}>
-      <body className="bg-paper font-sans text-ink antialiased">
+    <html
+      lang={locale}
+      data-scroll-behavior="smooth"
+      className={`${display.variable} ${body.variable}`}
+    >
+      <body id="top" className="bg-paper font-sans text-ink antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
