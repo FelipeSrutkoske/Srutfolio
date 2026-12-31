@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 const SPEECH_LINES = {
   pt: [
@@ -263,140 +264,6 @@ function detectWebGL(): boolean {
   }
 }
 
-/** Deterministic PRNG so the speckle pattern is identical on every load. */
-function mulberry32(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/**
- * Isotropic speckled-ceramic texture for the ball.
- * Speckles are sampled uniformly over the sphere and pre-stretched on the
- * equirectangular map, so there is no band, seam or "waist" in any orientation.
- */
-function createBodyTextures(): {
-  albedoMap: THREE.CanvasTexture;
-  bumpMap: THREE.CanvasTexture;
-} {
-  const w = 2048;
-  const h = 1024;
-
-  const albedoCanvas = document.createElement("canvas");
-  albedoCanvas.width = w;
-  albedoCanvas.height = h;
-  const ctx = albedoCanvas.getContext("2d");
-
-  const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = w;
-  bumpCanvas.height = h;
-  const bCtx = bumpCanvas.getContext("2d");
-
-  if (ctx && bCtx) {
-    ctx.fillStyle = "#F3F1EC";
-    ctx.fillRect(0, 0, w, h);
-    bCtx.fillStyle = "#808080";
-    bCtx.fillRect(0, 0, w, h);
-
-    const rand = mulberry32(20261121);
-
-    // Very soft large-scale tonal mottling (uniform on the sphere)
-    for (let i = 0; i < 260; i++) {
-      const z = rand() * 2 - 1;
-      const lat = Math.asin(z);
-      const lon = rand() * Math.PI * 2;
-      const x = (lon / (Math.PI * 2)) * w;
-      const y = (0.5 - lat / Math.PI) * h;
-      const r = 30 + rand() * 60;
-      const stretch = 1 / Math.max(Math.cos(lat), 0.08);
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-      const tone = rand() > 0.5 ? "232,228,220" : "250,249,246";
-      g.addColorStop(0, `rgba(${tone},0.35)`);
-      g.addColorStop(1, `rgba(${tone},0)`);
-      for (const ox of [-w, 0, w]) {
-        ctx.save();
-        ctx.translate(x + ox, y);
-        ctx.scale(Math.min(stretch, 12), 1);
-        ctx.fillStyle = g;
-        ctx.fillRect(-r, -r, r * 2, r * 2);
-        ctx.restore();
-      }
-    }
-
-    // Terrazzo speckles
-    const speckleColors = [
-      "#8E8B86",
-      "#7A7772",
-      "#5F5C58",
-      "#A9A6A0",
-      "#45423F",
-      "#C99A1E", // rare mustard fleck ties into the site palette
-    ];
-    const count = 9000;
-    for (let i = 0; i < count; i++) {
-      const z = rand() * 2 - 1;
-      const lat = Math.asin(z);
-      const lon = rand() * Math.PI * 2;
-      const x = (lon / (Math.PI * 2)) * w;
-      const y = (0.5 - lat / Math.PI) * h;
-      const big = rand() > 0.93;
-      const r = big ? 1.8 + rand() * 1.6 : 0.6 + rand() * 1.3;
-      const stretch = Math.min(1 / Math.max(Math.cos(lat), 0.02), 60);
-      const pick = rand();
-      const color =
-        pick > 0.985 ? speckleColors[5] : speckleColors[Math.floor(rand() * 5)];
-      const rot = rand() * Math.PI;
-      const aspect = 0.7 + rand() * 0.6;
-
-      for (const ox of [-w, 0, w]) {
-        const cx = x + ox;
-        if (cx + r * stretch < 0 || cx - r * stretch > w) continue;
-        ctx.save();
-        ctx.translate(cx, y);
-        ctx.scale(stretch, 1);
-        ctx.rotate(rot);
-        ctx.fillStyle = color;
-        ctx.globalAlpha = 0.7 + rand() * 0.3;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, r, r * aspect, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        if (big) {
-          bCtx.save();
-          bCtx.translate(cx, y);
-          bCtx.scale(stretch, 1);
-          bCtx.fillStyle = "#6A6A6A";
-          bCtx.beginPath();
-          bCtx.arc(0, 0, r * 1.1, 0, Math.PI * 2);
-          bCtx.fill();
-          bCtx.restore();
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  const albedoMap = new THREE.CanvasTexture(albedoCanvas);
-  albedoMap.colorSpace = THREE.SRGBColorSpace;
-  albedoMap.wrapS = THREE.RepeatWrapping;
-  albedoMap.wrapT = THREE.ClampToEdgeWrapping;
-  albedoMap.anisotropy = 8;
-  albedoMap.needsUpdate = true;
-
-  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-  bumpMap.wrapS = THREE.RepeatWrapping;
-  bumpMap.wrapT = THREE.ClampToEdgeWrapping;
-  bumpMap.needsUpdate = true;
-
-  return { albedoMap, bumpMap };
-}
-
 /**
  * Conformal spherical-cap ring on a sphere (facing +Z in local space),
  * used for the small flush details on the ball.
@@ -583,8 +450,8 @@ export default function HeroRobot3D({
     const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.35);
     keyLight.position.set(3.2, 6.0, 4.4);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 1024;
-    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.mapSize.width = 512;
+    keyLight.shadow.mapSize.height = 512;
     keyLight.shadow.camera.near = 1.0;
     keyLight.shadow.camera.far = 16.0;
     const sd = 3.4;
@@ -594,7 +461,7 @@ export default function HeroRobot3D({
     keyLight.shadow.camera.bottom = -sd;
     keyLight.shadow.bias = -0.0012;
     keyLight.shadow.normalBias = 0.02;
-    keyLight.shadow.radius = 4;
+    keyLight.shadow.radius = 3;
     scene.add(keyLight);
     scene.add(keyLight.target);
 
@@ -613,18 +480,10 @@ export default function HeroRobot3D({
 
     /* -------------------------- Materials -------------------------- */
 
-    const { albedoMap, bumpMap } = createBodyTextures();
-    albedoMap.anisotropy = Math.min(
-      8,
-      renderer.capabilities.getMaxAnisotropy(),
-    );
-    disposables.push(albedoMap, bumpMap);
-
     const bodyMat = new THREE.MeshPhysicalMaterial({
-      map: albedoMap,
-      bumpMap,
-      bumpScale: 0.6,
-      roughness: 0.42,
+      color: 0xf3f1ec,
+      bumpScale: original ? 0.6 : 0.12,
+      roughness: original ? 0.42 : 0.33,
       metalness: 0.0,
       clearcoat: 0.35,
       clearcoatRoughness: 0.32,
@@ -688,7 +547,7 @@ export default function HeroRobot3D({
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.14,
+      opacity: original ? 0.14 : 0.08,
       roughness: 0.02,
       metalness: 0.0,
       clearcoat: 1.0,
@@ -774,174 +633,10 @@ export default function HeroRobot3D({
     bodyRoll.rotation.set(0.35, -0.6, 0.12);
     bodySquash.add(bodyRoll);
 
-    const bodyGeo = new THREE.SphereGeometry(BODY_RADIUS, 128, 96);
-    const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-    bodyMesh.castShadow = true;
-    bodyMesh.receiveShadow = true;
-    bodyRoll.add(bodyMesh);
-    disposables.push(bodyGeo);
-
-    // Small flush details scattered (no belt / waist), readable in any orientation
-    const capGeos = {
-      seamLarge: createSphereCapRingGeometry(
-        BODY_RADIUS,
-        0.255,
-        0.263,
-        0.0,
-        0.0015,
-      ),
-      seamSmall: createSphereCapRingGeometry(
-        BODY_RADIUS,
-        0.14,
-        0.147,
-        0.0,
-        0.0015,
-      ),
-      grilleHole: createSphereCapRingGeometry(
-        BODY_RADIUS,
-        0.0,
-        0.016,
-        0.0,
-        0.0012,
-      ),
-      screw: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.017, 0.006),
-      badgeRing: createSphereCapRingGeometry(BODY_RADIUS, 0.07, 0.105, 0.012),
-      badgeBase: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.075, 0.004),
-      led: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.032, 0.014, 0.006),
-      port: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.06, 0.0, 0.0015),
-    };
-    Object.values(capGeos).forEach((g) => disposables.push(g));
-
-    const placeOnBall = (
-      dir: THREE.Vector3,
-      build: (panel: THREE.Group) => void,
-    ) => {
-      const panel = new THREE.Group();
-      panel.quaternion.setFromUnitVectors(
-        new THREE.Vector3(0, 0, 1),
-        dir.clone().normalize(),
-      );
-      build(panel);
-      bodyRoll.add(panel);
-    };
-
-    const offsetCap = (
-      parent: THREE.Group,
-      geo: THREE.BufferGeometry,
-      mat: THREE.Material,
-      ax: number,
-      ay: number,
-    ) => {
-      const holder = new THREE.Group();
-      holder.rotation.set(ax, ay, 0);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.receiveShadow = true;
-      holder.add(mesh);
-      parent.add(holder);
-    };
-
-    // Speaker grille panel
-    const speaker = new THREE.Group();
-    placeOnBall(new THREE.Vector3(0.25, 0.15, 1), (mount) => {
-      mount.add(speaker);
-      const panel = speaker;
-      offsetCap(panel, capGeos.seamLarge, seamMat, 0, 0);
-      const step = 0.055;
-      for (let row = -2; row <= 2; row++) {
-        const cols = 5 - Math.abs(row);
-        for (let c = 0; c < cols; c++) {
-          const ox = (c - (cols - 1) / 2) * step;
-          const oy = row * step * 0.87;
-          offsetCap(panel, capGeos.grilleHole, graphiteMat, oy, ox);
-        }
-      }
-    });
-
-    // Mustard status badge with LED
-    placeOnBall(new THREE.Vector3(-0.85, 0.3, -0.45), (panel) => {
-      offsetCap(panel, capGeos.seamSmall, seamMat, 0, 0);
-      offsetCap(panel, capGeos.badgeBase, graphiteMat, 0, 0);
-      offsetCap(panel, capGeos.badgeRing, mustardMat, 0, 0);
-      offsetCap(panel, capGeos.led, ledMat, 0, 0);
-    });
-
-    // Service hatch with 4 micro screws
-    placeOnBall(new THREE.Vector3(0.7, -0.45, -0.55), (panel) => {
-      offsetCap(panel, capGeos.seamLarge, seamMat, 0, 0);
-      const s = 0.17;
-      [
-        [s, s],
-        [-s, s],
-        [s, -s],
-        [-s, -s],
-      ].forEach(([ax, ay]) =>
-        offsetCap(panel, capGeos.screw, greyMetalMat, ax, ay),
-      );
-    });
-
-    // Charging port + 3 screws triangle
-    placeOnBall(new THREE.Vector3(-0.35, -0.75, 0.55), (panel) => {
-      offsetCap(panel, capGeos.seamSmall, seamMat, 0, 0);
-      offsetCap(panel, capGeos.port, graphiteMat, 0, 0);
-      for (let i = 0; i < 3; i++) {
-        const a = (i / 3) * Math.PI * 2 + 0.4;
-        offsetCap(
-          panel,
-          capGeos.screw,
-          greyMetalMat,
-          Math.sin(a) * 0.22,
-          Math.cos(a) * 0.22,
-        );
-      }
-    });
-
-    // Tiny mustard pinstripe dot cluster (back-top)
-    placeOnBall(new THREE.Vector3(0.2, 0.8, -0.6), (panel) => {
-      offsetCap(panel, capGeos.seamSmall, seamMat, 0, 0);
-      offsetCap(panel, capGeos.led, mustardMat, 0, 0);
-    });
-
     // ---- Neck (rides on the ball, pivots around the ball centre) ----
     const neckPivot = new THREE.Group();
     neckPivot.position.y = BODY_CENTER_Y;
     rig.add(neckPivot);
-
-    const neckGeo = new THREE.CylinderGeometry(
-      NECK_TOP_RADIUS,
-      NECK_BOTTOM_RADIUS,
-      NECK_HEIGHT,
-      64,
-      1,
-      true,
-    );
-    const neckMesh = new THREE.Mesh(neckGeo, original ? neckMat : graphiteMat);
-    neckMesh.position.y = NECK_BOTTOM_Y + NECK_HEIGHT / 2;
-    neckMesh.castShadow = true;
-    neckMesh.receiveShadow = true;
-    neckPivot.add(neckMesh);
-
-    // Soft grey contact ring where the socket meets the ball (separates the parts visually)
-    const socketRingGeo = new THREE.TorusGeometry(
-      NECK_BOTTOM_RADIUS - 0.005,
-      0.018,
-      16,
-      72,
-    );
-    const socketRing = new THREE.Mesh(socketRingGeo, greyMetalMat);
-    socketRing.rotation.x = Math.PI / 2;
-    socketRing.position.y = NECK_BOTTOM_Y + 0.012;
-    neckPivot.add(socketRing);
-
-    // Thin graphite pinline around the neck (a rounded torus, so it never z-fights the shell)
-    const NECK_BAND_T = 0.45;
-    const neckBandRadius =
-      NECK_BOTTOM_RADIUS + (NECK_TOP_RADIUS - NECK_BOTTOM_RADIUS) * NECK_BAND_T;
-    const neckBandGeo = new THREE.TorusGeometry(neckBandRadius, 0.0085, 12, 96);
-    const neckBand = new THREE.Mesh(neckBandGeo, graphiteMat);
-    neckBand.rotation.x = Math.PI / 2;
-    neckBand.position.y = NECK_BOTTOM_Y + NECK_HEIGHT * NECK_BAND_T;
-    neckPivot.add(neckBand);
-    disposables.push(neckGeo, socketRingGeo, neckBandGeo);
 
     const hinge = new THREE.Group();
     const hingeHeight = 0.971;
@@ -952,70 +647,199 @@ export default function HeroRobot3D({
     chin.scale.z = 1 / HELMET_SCALE[0];
     hinge.add(chin);
 
-    // Keep the procedural parts in place until the complete Blender kit is ready.
-    let disposed = false;
-    if (!original) {
-      bodyMat.bumpScale = 0.12;
-      bodyMat.roughness = 0.33;
-      glassMat.opacity = 0.08;
-      const grille = new THREE.Group();
-      grille.rotation.x = Math.PI / 2;
-      speaker.parent!.add(grille);
-      const parts = [
-        ["Shell", bodyRoll, bodyMat],
-        ["Socket", neckPivot, neckMat],
-        ["Actuator", neckPivot, graphiteMat],
-        ["Chin", chin, whiteGlossMat],
-        ["Grille", grille, graphiteMat],
-        ["Trim", grille, greyMetalMat],
-      ] as const;
-      void import("three/examples/jsm/loaders/GLTFLoader.js")
-        .then(({ GLTFLoader }) => new GLTFLoader().loadAsync("/mr-bot.glb"))
-        .then(({ scene: model }) => {
-          const meshes = parts.map(([name]) => model.getObjectByName(name));
-          model.traverse((node) => {
-            if (!(node instanceof THREE.Mesh)) return;
-            node.material.dispose();
-            if (disposed) node.geometry.dispose();
-            else disposables.push(node.geometry);
-          });
-          if (disposed || !meshes.every((mesh) => mesh instanceof THREE.Mesh))
-            return;
-          parts.forEach(([, parent, material], i) => {
-            const mesh = meshes[i] as THREE.Mesh;
-            mesh.material = material;
-            mesh.castShadow = mesh.receiveShadow = true;
-            parent.add(mesh);
-          });
-          bodyMesh.visible =
-            speaker.visible =
-            neckMesh.visible =
-            socketRing.visible =
-            neckBand.visible =
-              false;
-        })
-        .catch(() => {
-          /* The procedural rig also works offline. */
-        });
+    const buildProceduralRig = () => {
+      const bodyGeo = new THREE.SphereGeometry(BODY_RADIUS, 96, 72);
+      const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      bodyRoll.add(bodyMesh);
+      disposables.push(bodyGeo);
+
+      // Small flush details scattered (no belt / waist), readable in any orientation
+      const capGeos = {
+        seamLarge: createSphereCapRingGeometry(
+          BODY_RADIUS,
+          0.255,
+          0.263,
+          0.0,
+          0.0015,
+        ),
+        seamSmall: createSphereCapRingGeometry(
+          BODY_RADIUS,
+          0.14,
+          0.147,
+          0.0,
+          0.0015,
+        ),
+        grilleHole: createSphereCapRingGeometry(
+          BODY_RADIUS,
+          0.0,
+          0.016,
+          0.0,
+          0.0012,
+        ),
+        screw: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.017, 0.006),
+        badgeRing: createSphereCapRingGeometry(BODY_RADIUS, 0.07, 0.105, 0.012),
+        badgeBase: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.075, 0.004),
+        led: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.032, 0.014, 0.006),
+        port: createSphereCapRingGeometry(BODY_RADIUS, 0.0, 0.06, 0.0, 0.0015),
+      };
+      Object.values(capGeos).forEach((g) => disposables.push(g));
+
+      const placeOnBall = (
+        dir: THREE.Vector3,
+        build: (panel: THREE.Group) => void,
+      ) => {
+        const panel = new THREE.Group();
+        panel.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 0, 1),
+          dir.clone().normalize(),
+        );
+        build(panel);
+        bodyRoll.add(panel);
+      };
+
+      const offsetCap = (
+        parent: THREE.Group,
+        geo: THREE.BufferGeometry,
+        mat: THREE.Material,
+        ax: number,
+        ay: number,
+      ) => {
+        const holder = new THREE.Group();
+        holder.rotation.set(ax, ay, 0);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.receiveShadow = true;
+        holder.add(mesh);
+        parent.add(holder);
+      };
+
+      // Speaker grille panel
+      placeOnBall(new THREE.Vector3(0.25, 0.15, 1), (panel) => {
+        offsetCap(panel, capGeos.seamLarge, seamMat, 0, 0);
+        const step = 0.055;
+        for (let row = -2; row <= 2; row++) {
+          const cols = 5 - Math.abs(row);
+          for (let c = 0; c < cols; c++) {
+            const ox = (c - (cols - 1) / 2) * step;
+            const oy = row * step * 0.87;
+            offsetCap(panel, capGeos.grilleHole, graphiteMat, oy, ox);
+          }
+        }
+      });
+
+      // Mustard status badge with LED
+      placeOnBall(new THREE.Vector3(-0.85, 0.3, -0.45), (panel) => {
+        offsetCap(panel, capGeos.seamSmall, seamMat, 0, 0);
+        offsetCap(panel, capGeos.badgeBase, graphiteMat, 0, 0);
+        offsetCap(panel, capGeos.badgeRing, mustardMat, 0, 0);
+        offsetCap(panel, capGeos.led, ledMat, 0, 0);
+      });
+
+      // Service hatch with 4 micro screws
+      placeOnBall(new THREE.Vector3(0.7, -0.45, -0.55), (panel) => {
+        offsetCap(panel, capGeos.seamLarge, seamMat, 0, 0);
+        const s = 0.17;
+        [
+          [s, s],
+          [-s, s],
+          [s, -s],
+          [-s, -s],
+        ].forEach(([ax, ay]) =>
+          offsetCap(panel, capGeos.screw, greyMetalMat, ax, ay),
+        );
+      });
+
+      // Charging port + 3 screws triangle
+      placeOnBall(new THREE.Vector3(-0.35, -0.75, 0.55), (panel) => {
+        offsetCap(panel, capGeos.seamSmall, seamMat, 0, 0);
+        offsetCap(panel, capGeos.port, graphiteMat, 0, 0);
+        for (let i = 0; i < 3; i++) {
+          const a = (i / 3) * Math.PI * 2 + 0.4;
+          offsetCap(
+            panel,
+            capGeos.screw,
+            greyMetalMat,
+            Math.sin(a) * 0.22,
+            Math.cos(a) * 0.22,
+          );
+        }
+      });
+
+      // Tiny mustard pinstripe dot cluster (back-top)
+      placeOnBall(new THREE.Vector3(0.2, 0.8, -0.6), (panel) => {
+        offsetCap(panel, capGeos.seamSmall, seamMat, 0, 0);
+        offsetCap(panel, capGeos.led, mustardMat, 0, 0);
+      });
+
+      const neckGeo = new THREE.CylinderGeometry(
+        NECK_TOP_RADIUS,
+        NECK_BOTTOM_RADIUS,
+        NECK_HEIGHT,
+        64,
+        1,
+        true,
+      );
+      const neckMesh = new THREE.Mesh(neckGeo, original ? neckMat : graphiteMat);
+      neckMesh.position.y = original ? NECK_BOTTOM_Y + NECK_HEIGHT / 2 : 0.94;
+      if (!original) neckMesh.scale.set(0.73, 1.05, 0.73);
+      neckMesh.castShadow = true;
+      neckMesh.receiveShadow = true;
+      neckPivot.add(neckMesh);
+      disposables.push(neckGeo);
+
+      if (original) {
+        // Soft grey contact ring where the socket meets the ball
+        const socketRingGeo = new THREE.TorusGeometry(
+          NECK_BOTTOM_RADIUS - 0.005,
+          0.018,
+          16,
+          72,
+        );
+        const socketRing = new THREE.Mesh(socketRingGeo, greyMetalMat);
+        socketRing.rotation.x = Math.PI / 2;
+        socketRing.position.y = NECK_BOTTOM_Y + 0.012;
+        neckPivot.add(socketRing);
+
+        // Thin graphite pinline around the neck
+        const NECK_BAND_T = 0.45;
+        const neckBandRadius =
+          NECK_BOTTOM_RADIUS +
+          (NECK_TOP_RADIUS - NECK_BOTTOM_RADIUS) * NECK_BAND_T;
+        const neckBandGeo = new THREE.TorusGeometry(
+          neckBandRadius,
+          0.0085,
+          12,
+          96,
+        );
+        const neckBand = new THREE.Mesh(neckBandGeo, graphiteMat);
+        neckBand.rotation.x = Math.PI / 2;
+        neckBand.position.y = NECK_BOTTOM_Y + NECK_HEIGHT * NECK_BAND_T;
+        neckPivot.add(neckBand);
+
+        // Ball-joint cap closing the top of the neck
+        const neckCapGeo = new THREE.SphereGeometry(
+          NECK_TOP_RADIUS,
+          48,
+          16,
+          0,
+          Math.PI * 2,
+          0,
+          Math.PI / 2,
+        );
+        const neckCap = new THREE.Mesh(neckCapGeo, neckMat);
+        neckCap.scale.y = 0.32;
+        neckCap.position.y = NECK_BOTTOM_Y + NECK_HEIGHT;
+        neckPivot.add(neckCap);
+        disposables.push(socketRingGeo, neckBandGeo, neckCapGeo);
+      }
+    };
+
+    if (original) {
+      buildProceduralRig();
     }
 
     // ---- Head ----
-    // Ball-joint cap closing the top of the neck (visible only when the head tilts)
-    const neckCapGeo = new THREE.SphereGeometry(
-      NECK_TOP_RADIUS,
-      48,
-      16,
-      0,
-      Math.PI * 2,
-      0,
-      Math.PI / 2,
-    );
-    const neckCap = new THREE.Mesh(neckCapGeo, neckMat);
-    neckCap.scale.y = 0.32;
-    neckCap.position.y = NECK_BOTTOM_Y + NECK_HEIGHT;
-    neckPivot.add(neckCap);
-    disposables.push(neckCapGeo);
-
     const headPivot = new THREE.Group();
     // The chin and glass share a pivot above the narrow actuator.
     headPivot.position.y = original ? HEAD_BASE_Y : 0.56;
@@ -1032,20 +856,17 @@ export default function HeroRobot3D({
     else {
       hinge.add(helmet);
       helmet.position.y = headPivot.position.y;
-      neckCap.visible = neckBand.visible = socketRing.visible = false;
-      neckMesh.position.y = 0.94;
-      neckMesh.scale.set(0.73, 1.05, 0.73);
     }
 
-    const orbGeo = new THREE.SphereGeometry(ORB_RADIUS, 96, 64);
+    const orbGeo = new THREE.SphereGeometry(ORB_RADIUS, 48, 32);
     const orbMesh = new THREE.Mesh(orbGeo, faceMat);
     orbMesh.position.y = 0.01;
     helmet.add(orbMesh);
 
     const domeGeo = new THREE.SphereGeometry(
       HELMET_RADIUS,
-      96,
-      64,
+      48,
+      32,
       0,
       Math.PI * 2,
       0,
@@ -1167,7 +988,7 @@ export default function HeroRobot3D({
     ];
     let idleIndex = 0;
     let idleAction: IdleAction = "none";
-    let idleDelay = original ? 1.2 : 0.7;
+    let idleDelay = original ? 1.2 : 0.35;
     let idleT = 0;
     let idleSide = 1;
     const IDLE_DURATION: Record<IdleAction, number> = {
@@ -1771,19 +1592,127 @@ export default function HeroRobot3D({
       updateBubbleScreenPosition();
     };
 
-    if (prefersReducedMotion) {
-      renderFrame(0.5, 0.016);
-    } else {
-      const animate = (timestamp?: number) => {
+    let disposed = false;
+    const textureLoader = new THREE.TextureLoader();
+    const gltfPromise = original
+      ? Promise.resolve(null)
+      : new GLTFLoader().loadAsync("/mr-bot.glb");
+
+    void Promise.allSettled([
+      textureLoader.loadAsync("/mr-bot-albedo.webp"),
+      textureLoader.loadAsync("/mr-bot-bump.webp"),
+      gltfPromise,
+    ]).then(([albedoResult, bumpResult, gltfResult]) => {
+      if (disposed) {
+        if (albedoResult.status === "fulfilled") albedoResult.value.dispose();
+        if (bumpResult.status === "fulfilled") bumpResult.value.dispose();
+        if (gltfResult.status === "fulfilled" && gltfResult.value) {
+          gltfResult.value.scene.traverse((node) => {
+            if (!(node instanceof THREE.Mesh)) return;
+            node.material.dispose();
+            node.geometry.dispose();
+          });
+        }
+        return;
+      }
+
+      if (albedoResult.status === "fulfilled") {
+        const albedoMap = albedoResult.value;
+        albedoMap.colorSpace = THREE.SRGBColorSpace;
+        albedoMap.wrapS = THREE.RepeatWrapping;
+        albedoMap.wrapT = THREE.ClampToEdgeWrapping;
+        albedoMap.anisotropy = Math.min(
+          8,
+          renderer.capabilities.getMaxAnisotropy(),
+        );
+        disposables.push(albedoMap);
+        bodyMat.map = albedoMap;
+        bodyMat.color.setHex(0xffffff);
+        bodyMat.needsUpdate = true;
+      }
+
+      if (bumpResult.status === "fulfilled") {
+        const bumpMap = bumpResult.value;
+        bumpMap.wrapS = THREE.RepeatWrapping;
+        bumpMap.wrapT = THREE.ClampToEdgeWrapping;
+        disposables.push(bumpMap);
+        bodyMat.bumpMap = bumpMap;
+        bodyMat.needsUpdate = true;
+      }
+
+      if (!original) {
+        let loadedGlb = false;
+        if (gltfResult.status === "fulfilled" && gltfResult.value) {
+          const model = gltfResult.value.scene;
+          const grilleMount = new THREE.Group();
+          grilleMount.quaternion.setFromUnitVectors(
+            new THREE.Vector3(0, 0, 1),
+            new THREE.Vector3(0.25, 0.15, 1).normalize(),
+          );
+          bodyRoll.add(grilleMount);
+          const grille = new THREE.Group();
+          grille.rotation.x = Math.PI / 2;
+          grilleMount.add(grille);
+
+          const parts = [
+            ["Shell", bodyRoll, bodyMat],
+            ["Socket", neckPivot, neckMat],
+            ["Actuator", neckPivot, graphiteMat],
+            ["Chin", chin, whiteGlossMat],
+            ["Grille", grille, graphiteMat],
+            ["Trim", grille, greyMetalMat],
+          ] as const;
+
+          const meshes = parts.map(([name]) => model.getObjectByName(name));
+          const allFound = meshes.every((mesh) => mesh instanceof THREE.Mesh);
+          model.traverse((node) => {
+            if (!(node instanceof THREE.Mesh)) return;
+            node.material.dispose();
+            if (allFound) disposables.push(node.geometry);
+            else node.geometry.dispose();
+          });
+
+          if (allFound) {
+            parts.forEach(([, parent, material], i) => {
+              const mesh = meshes[i] as THREE.Mesh;
+              mesh.material = material;
+              mesh.castShadow = mesh.receiveShadow = true;
+              parent.add(mesh);
+            });
+            loadedGlb = true;
+          } else {
+            bodyRoll.remove(grilleMount);
+          }
+        }
+
+        if (!loadedGlb) {
+          // The procedural rig also works offline or if the GLB fails to load.
+          buildProceduralRig();
+        }
+      }
+
+      if (initialPointer.current) {
+        onWindowPointerMove(initialPointer.current);
+        currentPointer.x = targetPointer.x;
+        currentPointer.y = targetPointer.y;
+      }
+
+      renderer.compile(scene, camera);
+      renderFrame(prefersReducedMotion ? 0.5 : 0, 0.016);
+
+      if (!prefersReducedMotion) {
+        const animate = (timestamp?: number) => {
+          rafId = requestAnimationFrame(animate);
+          timer.update(timestamp);
+          if (!isVisible) return;
+          const delta = Math.min(timer.getDelta(), original ? 0.05 : 0.15);
+          renderFrame(timer.getElapsed(), delta);
+        };
         rafId = requestAnimationFrame(animate);
-        timer.update(timestamp);
-        if (!isVisible) return;
-        const delta = Math.min(timer.getDelta(), original ? 0.05 : 0.15);
-        renderFrame(timer.getElapsed(), delta);
-      };
-      animate();
-    }
-    onReady(container);
+      }
+
+      onReady(container);
+    });
 
     return () => {
       disposed = true;

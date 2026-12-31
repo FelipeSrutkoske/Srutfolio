@@ -26,29 +26,50 @@ function Services() {
   );
 }
 
-function LinkScanner() {
+function LinkShield() {
   return (
     <svg className="project-mark" viewBox="0 0 120 110" aria-hidden>
-      <g stroke="currentColor" fill="none">
+      <g
+        className="shield-body"
+        stroke="currentColor"
+        strokeLinejoin="round"
+        fill="none"
+      >
         <path
-          d="M8 32V15H25M95 15H112V32M112 78V95H95M25 95H8V78"
+          d="M60 8 L20 23 V55 C20 79 38 94 60 103 V8 Z"
+          fill="#0d2233"
+          stroke="none"
+        />
+        <path
+          d="M60 8 L100 23 V55 C100 79 82 94 60 103 V8 Z"
+          fill="#15374f"
+          stroke="none"
+        />
+        <path
+          className="shield-core"
+          d="M60 17 L28 29 V54 C28 73 42 86 60 94 C78 86 92 73 92 54 V29 Z"
+          fill="currentColor"
+          stroke="none"
+        />
+        <path
+          d="M60 8 L100 23 V55 C100 79 82 94 60 103 C38 94 20 79 20 55 V23 Z"
           strokeWidth="2"
         />
         <path
-          d="M6 55Q60 -8 114 55Q60 118 6 55Z"
-          fill="currentColor"
-          fillOpacity=".12"
+          className="shield-check-guide"
+          d="M41 56 L54 69 L81 40"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        <circle cx="60" cy="55" r="39" strokeDasharray="1 6" />
-        <circle cx="60" cy="55" r="25" />
-        <g className="scanner-iris">
-          <circle cx="60" cy="55" r="18" fill="currentColor" />
-          <path
-            d="M60 41 Q60 55 72 55 Q60 55 60 69 Q60 55 48 55 Q60 55 60 41"
-            fill="var(--night)"
-            stroke="none"
-          />
-        </g>
+        <path
+          className="shield-check"
+          d="M41 56 L54 69 L81 40"
+          pathLength={100}
+          strokeWidth="5.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </g>
     </svg>
   );
@@ -68,7 +89,7 @@ export default async function OtherProjects() {
           const project = getProjectBySlug(slug)!;
           return (
             <article key={slug} className={slug}>
-              {slug === "vehigo" ? <Services /> : <LinkScanner />}
+              {slug === "vehigo" ? <Services /> : <LinkShield />}
               <h3>
                 <Link href={`/projects/${slug}`}>
                   {project.title} <ArrowUpRight aria-hidden />

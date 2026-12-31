@@ -25,8 +25,10 @@ export default async function Home({
       <EditorialNav />
       <main className="night portfolio">
         <HeroEditorial />
-        <SelectedWorks locale={locale} />
-        <OtherProjects />
+        <div className="works-stage">
+          <SelectedWorks locale={locale} />
+          <OtherProjects />
+        </div>
         <ProductionExperience locale={locale} />
         <About locale={locale} />
       </main>

@@ -21,12 +21,6 @@ export default async function About({ locale }: { locale: string }) {
           height={598}
           sizes="(max-width: 768px) 224px, (max-width: 1248px) 32vw, 384px"
         />
-        <svg viewBox="-60 -60 120 120" aria-hidden>
-          <path
-            d="M0-58Q4-4 54 0Q4 4 0 58Q-4 4-54 0Q-4-4 0-58"
-            fill="currentColor"
-          />
-        </svg>
         <figcaption>
           <MapPin size={16} aria-hidden />
           {pick(locale, profile.location, profile.locationEn)}

@@ -2,9 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Hand, MousePointer2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 
 const Robot = dynamic(() => import("./hero-robot-3d"), { ssr: false });
 
@@ -34,11 +34,13 @@ function Orbit() {
 }
 
 export default function RobotStage() {
+  preload("/mr-bot.glb", { as: "fetch", crossOrigin: "anonymous" });
+  preload("/mr-bot-albedo.webp", { as: "image", crossOrigin: "anonymous" });
+  preload("/mr-bot-bump.webp", { as: "image", crossOrigin: "anonymous" });
+
   const t = useTranslations("hero");
   const [original, setOriginal] = useState(false);
-  const [mode, setMode] = useState<"static" | "poster" | "loading" | "active">(
-    "poster",
-  );
+  const [mode, setMode] = useState<"static" | "loading" | "active">("loading");
   const poster = useRef<HTMLButtonElement>(null);
   const pointer = useRef<PointerEvent | null>(null);
   const interacted = useRef(false);
@@ -49,27 +51,23 @@ export default function RobotStage() {
       new URLSearchParams(location.search).get("bot") === "original";
     const update = () => {
       setOriginal(legacy);
-      setMode(query.matches ? "static" : legacy ? "active" : "poster");
+      setMode(query.matches ? "static" : "loading");
     };
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
 
-  // Render the poster immediately. Load Three.js on pointer or keyboard intent.
+  // Capture pointer position during initial load so Mr. Bot tracks on frame 1.
   useEffect(() => {
-    if (mode === "static" || mode === "active") return;
-    const activate = () => setMode("loading");
+    if (mode !== "loading") return;
     function move(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
       pointer.current = event;
-      activate();
     }
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("keydown", activate, { once: true });
     return () => {
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("keydown", activate);
     };
   }, [mode]);
 
@@ -87,8 +85,8 @@ export default function RobotStage() {
   }, []);
 
   return (
-    <figure className="hero-bot">
-      <div className="robot-stage">
+    <div className="hero-bot">
+      <div className="robot-stage" data-ready={mode === "active"}>
         <Orbit />
         <Image
           className="bot-poster"
@@ -98,7 +96,7 @@ export default function RobotStage() {
           unoptimized
           preload
         />
-        {(mode === "poster" || mode === "loading") && (
+        {mode === "loading" && (
           <button
             type="button"
             ref={poster}
@@ -106,7 +104,6 @@ export default function RobotStage() {
             aria-label={t("touch")}
             onClick={() => {
               interacted.current = true;
-              setMode("loading");
             }}
           />
         )}
@@ -118,22 +115,6 @@ export default function RobotStage() {
           />
         )}
       </div>
-      <figcaption>
-        {mode === "static" ? (
-          "Mr. Bot"
-        ) : (
-          <>
-            <span className="pointer-caption">
-              <MousePointer2 size={15} aria-hidden />
-              {t("cursor")}
-            </span>
-            <span className="touch-caption">
-              <Hand size={15} aria-hidden />
-              {t("touch")}
-            </span>
-          </>
-        )}
-      </figcaption>
-    </figure>
+    </div>
   );
 }

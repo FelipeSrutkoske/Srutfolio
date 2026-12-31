@@ -2,16 +2,21 @@ import { getTranslations } from "next-intl/server";
 import { profile } from "@/data/profile";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import CopyEmail from "@/components/copy-email";
-import SignalLoop from "@/components/signal-loop";
 
 export default async function AboutContact() {
   const t = await getTranslations("about");
   return (
     <footer id="contact" className="contact" aria-labelledby="contact-heading">
-      <SignalLoop />
       <div className="wrap">
-        <h2 id="contact-heading">{t("heading")}</h2>
-        <CopyEmail email={profile.email} />
+        <div className="contact-top">
+          <div className="contact-copy">
+            <h2 id="contact-heading">{t("heading")}</h2>
+            <CopyEmail email={profile.email} />
+          </div>
+          <span className="editorial-mark contact-mark" aria-hidden="true">
+            fs<span>.</span>
+          </span>
+        </div>
         <div className="contact-links">
           <div className="social-links">
             <a href={profile.linkedinUrl} className="text-link">

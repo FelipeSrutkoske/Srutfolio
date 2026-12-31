@@ -1,6 +1,5 @@
 import { CalendarDays, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import SignalLoop from "@/components/signal-loop";
 import { productionExperience as experience } from "@/data/experience";
 import { pick } from "@/lib/localize";
 
@@ -28,6 +27,9 @@ export default async function ProductionExperience({
               {pick(locale, experience.period, experience.periodEn)}
             </p>
             <p>{t("summary")}</p>
+            <span className="editorial-mark experience-mark" aria-hidden="true">
+              &gt;_
+            </span>
           </div>
           <div className="deliveries">
             {experience.stories.map((story) => (
@@ -46,7 +48,6 @@ export default async function ProductionExperience({
           </div>
         </div>
       </section>
-      <SignalLoop />
     </div>
   );
 }
